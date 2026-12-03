@@ -1,5 +1,6 @@
 ---
 import type { Options } from "@/types";
+import CodiFace from "@/components/ui/CodiFace.astro";
 import { getLangFromUrl, useTranslations } from "@/i18n/utils";
 
 const t = useTranslations(getLangFromUrl(Astro.url));
@@ -130,7 +131,7 @@ const tooltipClass =
         }
       </div>
 
-      <!-- Trigger button: Codi Light (dark circle + golden ring, 5 reactive expressions, × when open) -->
+      <!-- Trigger button: Codi Light (dark circle + golden ring, × when open) -->
       <button
         type="button"
         data-radial-trigger
@@ -140,87 +141,14 @@ const tooltipClass =
         aria-label={t("floating.open")}
         class="group relative -mt-14 grid size-14 cursor-pointer place-items-center rounded-full border-2 border-primary-500 bg-surface-dark text-primary-500 shadow-lg shadow-black/30 transition-transform duration-200 hover:scale-105 active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-500"
       >
-        <!-- Subtle ring when music plays while the menu is closed -->
         <span
           data-music-ring
           aria-hidden="true"
           class="pointer-events-none absolute -inset-0.5 rounded-full border-2 border-primary-500 opacity-0"
         ></span>
 
-        <!-- Codi Light SVG (visible when closed) -->
-        <svg
-          viewBox="-26 -20 52 40"
-          class="codi-face size-10 transition-all duration-200 group-aria-expanded:scale-0 group-aria-expanded:opacity-0"
-          aria-hidden="true"
-        >
-          <!-- Braces { } in brand gold -->
-          <path
-            d="M-14 -15 Q-18 -15 -18 -11 L-18 -4 Q-18 0 -22 0 Q-18 0 -18 4 L-18 11 Q-18 15 -14 15 M14 -15 Q18 -15 18 -11 L18 -4 Q18 0 22 0 Q18 0 18 4 L18 11 Q18 15 14 15"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="2.4"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-          />
+        <CodiFace />
 
-          <!-- 1. Neutral (blinks with CSS) -->
-          <g class="codi-expr codi-expr-neutral text-[#fef8e8]">
-            <g class="codi-eyes-blink">
-              <ellipse cx="-7" cy="0" rx="2.5" ry="4.3" fill="currentColor" />
-              <ellipse cx="7" cy="0" rx="2.5" ry="4.3" fill="currentColor" />
-            </g>
-          </g>
-
-          <!-- 2. Feliz (hover) -->
-          <g class="codi-expr codi-expr-feliz text-[#fef8e8]">
-            <path
-              d="M-11 3 Q-7 -5 -3 3 M3 3 Q7 -5 11 3"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="2.4"
-              stroke-linecap="round"
-            />
-          </g>
-
-          <!-- 3. Cool (music playing) -->
-          <g class="codi-expr codi-expr-cool text-[#fef8e8]">
-            <rect x="-13" y="-4" width="26" height="6" rx="2" fill="currentColor" />
-          </g>
-
-          <!-- 4. Guiño (click feedback) -->
-          <g class="codi-expr codi-expr-guino text-[#fef8e8]">
-            <ellipse cx="-7" cy="0" rx="2.5" ry="4.3" fill="currentColor" />
-            <path
-              d="M4 5 L10 -5"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="2.6"
-              stroke-linecap="round"
-            />
-          </g>
-
-          <!-- 5. Dormido (after 45 s idle) -->
-          <g class="codi-expr codi-expr-dormido text-[#fef8e8]">
-            <path
-              d="M-11 2 L-3 2 M3 2 L11 2"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="2.4"
-              stroke-linecap="round"
-            />
-            <path
-              class="codi-z text-[#f6d365]"
-              d="M8 -11 L12 -11 L8 -7 L12 -7"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="1.3"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-            />
-          </g>
-        </svg>
-
-        <!-- Close icon × (visible when open) -->
         <i
           class="ri-close-line pointer-events-none absolute scale-0 text-2xl opacity-0 transition-all duration-200 group-aria-expanded:scale-100 group-aria-expanded:rotate-90 group-aria-expanded:opacity-100"
           aria-hidden="true"
@@ -231,39 +159,6 @@ const tooltipClass =
 }
 
 <style>
-  .codi-expr {
-    opacity: 0;
-    transition: opacity 0.16s ease;
-  }
-
-  [data-radial-menu][data-face="neutral"] .codi-expr-neutral,
-  [data-radial-menu][data-face="feliz"] .codi-expr-feliz,
-  [data-radial-menu][data-face="cool"] .codi-expr-cool,
-  [data-radial-menu][data-face="guino"] .codi-expr-guino,
-  [data-radial-menu][data-face="dormido"] .codi-expr-dormido {
-    opacity: 1;
-  }
-
-  @keyframes codi-blink {
-    0%, 92%, 100% { transform: scaleY(1); }
-    96% { transform: scaleY(0.1); }
-  }
-
-  .codi-eyes-blink {
-    transform-origin: center;
-    transform-box: fill-box;
-    animation: codi-blink 4.5s ease-in-out infinite;
-  }
-
-  @keyframes codi-z-float {
-    0%, 100% { transform: translate(0, 0); opacity: 0.7; }
-    50% { transform: translate(1.5px, -2px); opacity: 1; }
-  }
-
-  [data-radial-menu][data-face="dormido"] .codi-z {
-    animation: codi-z-float 2.4s ease-in-out infinite;
-  }
-
   @keyframes music-pulse {
     0% { transform: scale(1); opacity: 0.7; }
     100% { transform: scale(1.42); opacity: 0; }
@@ -274,8 +169,6 @@ const tooltipClass =
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .codi-eyes-blink,
-    .codi-z,
     [data-music-ring] {
       animation: none !important;
     }
@@ -285,6 +178,8 @@ const tooltipClass =
 <script>
   import { gsap } from "gsap";
   import { initAmbientAudio } from "@/scripts/ambient-audio";
+
+  type Face = "neutral" | "feliz" | "cool" | "guino" | "dormido" | "cargando" | "xd" | "wow" | "glitch";
 
   function initRadialMenu() {
     const root = document.querySelector<HTMLElement>("[data-radial-menu]");
@@ -297,32 +192,36 @@ const tooltipClass =
     if (!trigger || !container || items.length === 0) return;
 
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const radius = 104; // px — comfortable spacing for up to 4 buttons in the top-left arc
+    const radius = 104;
     const IDLE_MS = 45_000;
+
     let open = false;
     let playing = false;
     let hovering = false;
-    let winkTimer: number | undefined;
+    let loading = false;
+    let tempFace: Face | null = null;
+    let tempTimer: number | undefined;
     let idleTimer: number | undefined;
+    let clickTimes: number[] = [];
+
+    const is404 = () => location.pathname === "/404" || document.title.includes("404");
 
     function syncFace() {
-      if (winkTimer) {
-        root!.dataset.face = "guino";
-      } else if (hovering) {
-        root!.dataset.face = "feliz";
-      } else if (playing) {
-        root!.dataset.face = "cool";
-      } else {
-        root!.dataset.face = "neutral";
-      }
+      if (loading) root!.dataset.face = "cargando";
+      else if (tempFace) root!.dataset.face = tempFace;
+      else if (hovering) root!.dataset.face = "feliz";
+      else if (is404()) root!.dataset.face = "glitch";
+      else if (playing) root!.dataset.face = "cool";
+      else root!.dataset.face = "neutral";
     }
 
-    function wink() {
-      window.clearTimeout(winkTimer);
-      winkTimer = window.setTimeout(() => {
-        winkTimer = undefined;
+    function flashFace(face: Face, ms = 1150) {
+      tempFace = face;
+      window.clearTimeout(tempTimer);
+      tempTimer = window.setTimeout(() => {
+        tempFace = null;
         syncFace();
-      }, 1100);
+      }, ms);
       syncFace();
     }
 
@@ -330,14 +229,14 @@ const tooltipClass =
       if (root!.dataset.face === "dormido") syncFace();
       window.clearTimeout(idleTimer);
       idleTimer = window.setTimeout(() => {
-        if (!open && !playing && !hovering && !winkTimer) {
+        if (!open && !playing && !hovering && !loading && !tempFace && !is404()) {
           root!.dataset.face = "dormido";
         }
       }, IDLE_MS);
     }
 
-    // Initial closed state
     gsap.set(items, { x: 0, y: 0, scale: 0.4, autoAlpha: 0 });
+    syncFace();
     resetIdle();
 
     function setOpen(next: boolean) {
@@ -345,8 +244,7 @@ const tooltipClass =
       open = next;
       root!.dataset.open = String(open);
       trigger!.setAttribute("aria-expanded", String(open));
-      const label = open ? trigger!.dataset.labelClose! : trigger!.dataset.labelOpen!;
-      trigger!.setAttribute("aria-label", label);
+      trigger!.setAttribute("aria-label", open ? trigger!.dataset.labelClose! : trigger!.dataset.labelOpen!);
       resetIdle();
 
       if (open) {
@@ -354,15 +252,11 @@ const tooltipClass =
         container!.setAttribute("aria-hidden", "false");
         gsap.killTweensOf(items);
         items.forEach((el, i) => {
-          // Evenly distributed from 180° (left) to 90° (top)
           const step = items.length > 1 ? i / (items.length - 1) : 0.5;
           const angle = Math.PI - step * (Math.PI / 2);
-          const x = Math.round(Math.cos(angle) * radius);
-          const y = Math.round(-Math.sin(angle) * radius);
-
           gsap.to(el, {
-            x,
-            y,
+            x: Math.round(Math.cos(angle) * radius),
+            y: Math.round(-Math.sin(angle) * radius),
             scale: 1,
             autoAlpha: 1,
             duration: reduced ? 0.01 : 0.55,
@@ -386,7 +280,17 @@ const tooltipClass =
       }
     }
 
-    trigger.addEventListener("click", () => setOpen(!open));
+    trigger.addEventListener("click", () => {
+      // 3 rapid clicks within 1.2 s → playful XD face
+      const now = Date.now();
+      clickTimes = [...clickTimes.filter((t) => now - t < 1200), now];
+      if (clickTimes.length >= 3) {
+        clickTimes = [];
+        flashFace("xd", 1300);
+      }
+      setOpen(!open);
+    });
+
     trigger.addEventListener("mouseenter", () => {
       hovering = true;
       resetIdle();
@@ -397,9 +301,20 @@ const tooltipClass =
       syncFace();
     });
 
-    // Wake Codi on visitor activity (passive so scrolling stays 60 fps)
+    // Wake Codi on activity
     ["mousemove", "scroll", "keydown", "pointerdown"].forEach((ev) => {
       window.addEventListener(ev, resetIdle, { passive: true });
+    });
+
+    // Subtle reactions to page events (no timers, zero overhead)
+    document.addEventListener("copy", () => flashFace("wow", 1100));
+    document.addEventListener("astro:before-preparation", () => {
+      loading = true;
+      syncFace();
+    });
+    document.addEventListener("astro:after-swap", () => {
+      loading = false;
+      syncFace();
     });
 
     // Close on Escape or outside click
@@ -409,27 +324,26 @@ const tooltipClass =
         trigger.focus();
       }
     });
-
     document.addEventListener("click", (event) => {
       if (open && !root.contains(event.target as Node)) setOpen(false);
     });
 
-    // Brief wink when picking an action; keep menu open on music toggle so visitor sees the wave
     items.forEach((el) => {
       el.addEventListener("click", () => {
-        wink();
-        if (el.tagName === "A") setOpen(false);
+        if (el.tagName === "A") {
+          flashFace("guino");
+          setOpen(false);
+        }
       });
     });
 
-    // Ambient lofi player from WordPress ACF (lazy-loaded on first click)
     initAmbientAudio(root, (isPlaying) => {
       playing = isPlaying;
       resetIdle();
-      syncFace();
+      if (isPlaying) flashFace("wow", 1000);
+      else syncFace();
     });
   }
 
-  // Runs once; transition:persist keeps the element alive across ClientRouter navigations
   document.addEventListener("astro:page-load", initRadialMenu);
 </script>
