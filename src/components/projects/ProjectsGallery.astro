@@ -29,7 +29,7 @@ const visible = current
   ? projects.filter((project) => project.categorySlugs.includes(current.slug))
   : projects;
 
-// Pagination (same idea as Fernando's paginate(), by hand because this page is SSR)
+// Pagination by hand (SSR has no getStaticPaths / paginate())
 const lastPage = Math.max(1, Math.ceil(visible.length / pageSize));
 const pageProjects = visible.slice(
   (currentPage - 1) * pageSize,
@@ -81,7 +81,7 @@ const crumbs = [
       <!-- Counter + list / grid switch -->
       <div class="projects-reveal-item flex items-center justify-between gap-4">
         <p class="text-xs font-semibold uppercase tracking-[0.2em] text-neutral-300 dark:text-neutral-100">
-          {`${t("projectsPage.showing")} ${visible.length} ${t("projectsPage.of")} ${projects.length} ${noun}`}
+          {`${t("projectsPage.showing")} ${pageProjects.length} ${t("projectsPage.of")} ${visible.length} ${noun}`}
         </p>
         <div
           class="hidden gap-1 sm:flex"
@@ -120,12 +120,14 @@ const crumbs = [
         data-view="list"
         class="mt-10 grid grid-cols-1 gap-14 data-[view=grid]:gap-x-8 data-[view=grid]:sm:grid-cols-2"
       >
-        {visible.map((project) => (
+        {pageProjects.map((project) => (
           <li>
             <ProjectCard project={project} headingLevel="h2" layout="gallery" />
           </li>
         ))}
       </ul>
+
+      <ProjectsPagination currentPage={currentPage} lastPage={lastPage} baseUrl={baseUrl} />
     </div>
   </div>
 </section>
