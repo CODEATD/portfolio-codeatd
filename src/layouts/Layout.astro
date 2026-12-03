@@ -5,6 +5,9 @@ import Header from "@/components/header/Header.astro";
 import Footer from "@/components/footer/Footer.astro";
 import MagneticButtons from "@/components/ui/MagneticButtons.astro";
 import NavigationProgress from "@/components/ui/NavigationProgress.astro";
+import RadialMenu from "@/components/ui/RadialMenu.astro";
+import { getOptions } from "@/helpers";
+import { OptionsSchema } from "@/types";
 import "@/styles/global.css";
 import bg from "@/assets/backgrounds/bg-pattern-dark.png";
 
@@ -26,6 +29,7 @@ const pageTitle = title ? `${title} | ${siteConfig.name}` : siteConfig.title;
 // Absolute URLs for Google and link previews ("/og-image.jpg" → "https://codeatd.dev/og-image.jpg")
 const canonical = new URL(Astro.url.pathname, Astro.site);
 const ogImage = new URL(image, Astro.site); // a WordPress URL stays as it is
+const options = OptionsSchema.parse(await getOptions());
 ---
 
 <!doctype html>
@@ -99,7 +103,8 @@ const ogImage = new URL(image, Astro.site); // a WordPress URL stays as it is
       <slot />
     </main>
     <slot name="after-main-content" />
-    <Footer bgImage={bg.src} />
+    <Footer bgImage={bg.src} options={options} />
+    <RadialMenu options={options} />
     <MagneticButtons />
   </body>
 </html>

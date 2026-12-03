@@ -1,0 +1,349 @@
+---
+import type { Options } from "@/types";
+import CodiFace from "@/components/ui/CodiFace.astro";
+import { getLangFromUrl, useTranslations } from "@/i18n/utils";
+
+const t = useTranslations(getLangFromUrl(Astro.url));
+
+interface Props {
+  options: Options;
+}
+
+const { options } = Astro.props;
+
+const whatsapp = options.social_links.find((link) => /whatsapp/i.test(link.name));
+const linkedin = options.social_links.find((link) => /linkedin/i.test(link.name));
+
+type RadialItem =
+  | { kind: "music"; src: string; tooltip: string; labelOn: string; labelOff: string }
+  | { kind: "link"; href: string; tooltip: string; label: string; icon: string };
+
+const items: RadialItem[] = [
+  ...(options.ambient_music
+    ? [
+        {
+          kind: "music" as const,
+          src: options.ambient_music,
+          tooltip: t("floating.music"),
+          labelOn: t("floating.musicOn"),
+          labelOff: t("floating.musicOff"),
+        },
+      ]
+    : []),
+  ...(options.cv_file
+    ? [
+        {
+          kind: "link" as const,
+          href: options.cv_file,
+          tooltip: t("floating.cv"),
+          label: t("floating.cvLabel"),
+          icon: "ri-file-text-line",
+        },
+      ]
+    : []),
+  ...(whatsapp
+    ? [
+        {
+          kind: "link" as const,
+          href: whatsapp.url,
+          tooltip: t("floating.whatsapp"),
+          label: t("floating.whatsappLabel"),
+          icon: whatsapp.icon,
+        },
+      ]
+    : []),
+  ...(linkedin
+    ? [
+        {
+          kind: "link" as const,
+          href: linkedin.url,
+          tooltip: t("floating.linkedin"),
+          label: t("floating.linkedinLabel"),
+          icon: linkedin.icon,
+        },
+      ]
+    : []),
+];
+
+const itemClass =
+  "radial-item group/item absolute right-1.5 bottom-1.5 grid size-11 cursor-pointer place-items-center rounded-full border border-bor-light bg-surface-light text-neutral-500 shadow-lg transition-colors hover:border-primary-500 hover:bg-primary-500 hover:text-neutral-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-500 dark:border-neutral-400 dark:bg-surface-dark dark:text-white dark:hover:border-primary-500 dark:hover:bg-primary-500 dark:hover:text-neutral-500";
+
+const tooltipClass =
+  "pointer-events-none absolute right-full top-1/2 mr-2.5 -translate-y-1/2 translate-x-1 whitespace-nowrap rounded-full border border-bor-light bg-surface-light px-2.5 py-1 text-[11px] font-medium text-neutral-500 opacity-0 shadow-sm transition-all duration-150 group-hover/item:translate-x-0 group-hover/item:opacity-100 group-focus-visible/item:translate-x-0 group-focus-visible/item:opacity-100 dark:border-neutral-400 dark:bg-surface-dark dark:text-white";
+---
+
+<!-- transition:persist keeps the DOM node (and playing music) alive across ClientRouter navigations -->
+{
+  items.length > 0 && (
+    <div
+      data-radial-menu
+      data-face="neutral"
+      transition:persist="radial-menu"
+      class="fixed right-5 bottom-5 z-40 sm:right-7 sm:bottom-7"
+    >
+      <!-- Radial actions (hidden + inert while closed so keyboard Tab skips them) -->
+      <div data-radial-items inert aria-hidden="true" class="pointer-events-none relative size-14">
+        {
+          items.map((item) =>
+            item.kind === "music" ? (
+              <button
+                type="button"
+                data-music-toggle
+                data-music-src={item.src}
+                data-label-on={item.labelOn}
+                data-label-off={item.labelOff}
+                aria-pressed="false"
+                aria-label={item.labelOn}
+                class:list={[
+                  itemClass,
+                  "pointer-events-auto aria-pressed:border-primary-500 aria-pressed:bg-primary-500 aria-pressed:text-neutral-500",
+                ]}
+              >
+                <svg viewBox="0 0 28 16" class="h-4 w-7 overflow-visible" aria-hidden="true">
+                  <path
+                    data-music-wave
+                    d="M 2 8 Q 5.5 8 9 8 T 16 8 T 23 8 T 26 8"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                  />
+                </svg>
+                <span aria-hidden="true" class={tooltipClass}>
+                  {item.tooltip}
+                </span>
+              </button>
+            ) : (
+              <a
+                href={item.href}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={`${item.label} ${t("a11y.newTab")}`}
+                class:list={[itemClass, "pointer-events-auto"]}
+              >
+                <i class={`${item.icon} text-lg`} aria-hidden="true" />
+                <span aria-hidden="true" class={tooltipClass}>
+                  {item.tooltip}
+                </span>
+              </a>
+            ),
+          )
+        }
+      </div>
+
+      <!-- Trigger button: Codi Light (dark circle + golden ring, × when open) -->
+      <button
+        type="button"
+        data-radial-trigger
+        data-label-open={t("floating.open")}
+        data-label-close={t("floating.close")}
+        aria-expanded="false"
+        aria-label={t("floating.open")}
+        class="group relative -mt-14 grid size-14 cursor-pointer place-items-center rounded-full border-2 border-primary-500 bg-surface-dark text-primary-500 shadow-lg shadow-black/30 transition-transform duration-200 hover:scale-105 active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-500"
+      >
+        <span
+          data-music-ring
+          aria-hidden="true"
+          class="pointer-events-none absolute -inset-0.5 rounded-full border-2 border-primary-500 opacity-0"
+        ></span>
+
+        <CodiFace />
+
+        <i
+          class="ri-close-line pointer-events-none absolute scale-0 text-2xl opacity-0 transition-all duration-200 group-aria-expanded:scale-100 group-aria-expanded:rotate-90 group-aria-expanded:opacity-100"
+          aria-hidden="true"
+        ></i>
+      </button>
+    </div>
+  )
+}
+
+<style>
+  @keyframes music-pulse {
+    0% { transform: scale(1); opacity: 0.7; }
+    100% { transform: scale(1.42); opacity: 0; }
+  }
+
+  [data-radial-menu][data-playing="true"]:not([data-open="true"]) [data-music-ring] {
+    animation: music-pulse 1.8s ease-out infinite;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    [data-music-ring] {
+      animation: none !important;
+    }
+  }
+</style>
+
+<script>
+  import { gsap } from "gsap";
+  import { initAmbientAudio } from "@/scripts/ambient-audio";
+
+  type Face = "neutral" | "feliz" | "cool" | "guino" | "dormido" | "cargando" | "xd" | "wow" | "glitch";
+
+  function initRadialMenu() {
+    const root = document.querySelector<HTMLElement>("[data-radial-menu]");
+    if (!root || root.dataset.ready === "true") return;
+    root.dataset.ready = "true";
+
+    const trigger = root.querySelector<HTMLButtonElement>("[data-radial-trigger]");
+    const container = root.querySelector<HTMLElement>("[data-radial-items]");
+    const items = Array.from(root.querySelectorAll<HTMLElement>(".radial-item"));
+    if (!trigger || !container || items.length === 0) return;
+
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const radius = 104;
+    const IDLE_MS = 45_000;
+
+    let open = false;
+    let playing = false;
+    let hovering = false;
+    let loading = false;
+    let tempFace: Face | null = null;
+    let tempTimer: number | undefined;
+    let idleTimer: number | undefined;
+    let clickTimes: number[] = [];
+
+    const is404 = () => location.pathname === "/404" || document.title.includes("404");
+
+    function syncFace() {
+      if (loading) root!.dataset.face = "cargando";
+      else if (tempFace) root!.dataset.face = tempFace;
+      else if (hovering) root!.dataset.face = "feliz";
+      else if (is404()) root!.dataset.face = "glitch";
+      else if (playing) root!.dataset.face = "cool";
+      else root!.dataset.face = "neutral";
+    }
+
+    function flashFace(face: Face, ms = 1150) {
+      tempFace = face;
+      window.clearTimeout(tempTimer);
+      tempTimer = window.setTimeout(() => {
+        tempFace = null;
+        syncFace();
+      }, ms);
+      syncFace();
+    }
+
+    function resetIdle() {
+      if (root!.dataset.face === "dormido") syncFace();
+      window.clearTimeout(idleTimer);
+      idleTimer = window.setTimeout(() => {
+        if (!open && !playing && !hovering && !loading && !tempFace && !is404()) {
+          root!.dataset.face = "dormido";
+        }
+      }, IDLE_MS);
+    }
+
+    gsap.set(items, { x: 0, y: 0, scale: 0.4, autoAlpha: 0 });
+    syncFace();
+    resetIdle();
+
+    function setOpen(next: boolean) {
+      if (open === next) return;
+      open = next;
+      root!.dataset.open = String(open);
+      trigger!.setAttribute("aria-expanded", String(open));
+      trigger!.setAttribute("aria-label", open ? trigger!.dataset.labelClose! : trigger!.dataset.labelOpen!);
+      resetIdle();
+
+      if (open) {
+        container!.removeAttribute("inert");
+        container!.setAttribute("aria-hidden", "false");
+        gsap.killTweensOf(items);
+        items.forEach((el, i) => {
+          const step = items.length > 1 ? i / (items.length - 1) : 0.5;
+          const angle = Math.PI - step * (Math.PI / 2);
+          gsap.to(el, {
+            x: Math.round(Math.cos(angle) * radius),
+            y: Math.round(-Math.sin(angle) * radius),
+            scale: 1,
+            autoAlpha: 1,
+            duration: reduced ? 0.01 : 0.55,
+            delay: reduced ? 0 : i * 0.05,
+            ease: "elastic.out(1, 0.55)",
+          });
+        });
+      } else {
+        container!.setAttribute("inert", "");
+        container!.setAttribute("aria-hidden", "true");
+        gsap.killTweensOf(items);
+        gsap.to(items, {
+          x: 0,
+          y: 0,
+          scale: 0.4,
+          autoAlpha: 0,
+          duration: reduced ? 0.01 : 0.22,
+          stagger: reduced ? 0 : 0.03,
+          ease: "power2.in",
+        });
+      }
+    }
+
+    trigger.addEventListener("click", () => {
+      // 3 rapid clicks within 1.2 s → playful XD face
+      const now = Date.now();
+      clickTimes = [...clickTimes.filter((t) => now - t < 1200), now];
+      if (clickTimes.length >= 3) {
+        clickTimes = [];
+        flashFace("xd", 1300);
+      }
+      setOpen(!open);
+    });
+
+    trigger.addEventListener("mouseenter", () => {
+      hovering = true;
+      resetIdle();
+      syncFace();
+    });
+    trigger.addEventListener("mouseleave", () => {
+      hovering = false;
+      syncFace();
+    });
+
+    // Wake Codi on activity
+    ["mousemove", "scroll", "keydown", "pointerdown"].forEach((ev) => {
+      window.addEventListener(ev, resetIdle, { passive: true });
+    });
+
+    // Subtle reactions to page events (no timers, zero overhead)
+    document.addEventListener("copy", () => flashFace("wow", 1100));
+    document.addEventListener("astro:before-preparation", () => {
+      loading = true;
+      syncFace();
+    });
+    document.addEventListener("astro:after-swap", () => {
+      loading = false;
+      syncFace();
+    });
+
+    // Close on Escape or outside click
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Escape" && open) {
+        setOpen(false);
+        trigger.focus();
+      }
+    });
+    document.addEventListener("click", (event) => {
+      if (open && !root.contains(event.target as Node)) setOpen(false);
+    });
+
+    items.forEach((el) => {
+      el.addEventListener("click", () => {
+        if (el.tagName === "A") {
+          flashFace("guino");
+          setOpen(false);
+        }
+      });
+    });
+
+    initAmbientAudio(root, (isPlaying) => {
+      playing = isPlaying;
+      resetIdle();
+      if (isPlaying) flashFace("wow", 1000);
+      else syncFace();
+    });
+  }
+
+  document.addEventListener("astro:page-load", initRadialMenu);
+</script>

@@ -10,7 +10,7 @@ import FooterBox from "@/components/footer/FooterBox.astro";
 import LogoPrimary from "@/assets/logos/logo_text_primary.svg";
 import LiveClock from "@/components/ui/LiveClock.astro";
 import { getOptions } from "@/helpers";
-import { OptionsSchema } from "@/types";
+import { OptionsSchema, type Options } from "@/types";
 import { getLangFromUrl, useTranslations } from "@/i18n/utils";
 
 const t = useTranslations(getLangFromUrl(Astro.url));
@@ -18,11 +18,12 @@ const t = useTranslations(getLangFromUrl(Astro.url));
 // Dynamic background image prop support
 interface Props {
   bgImage?: string;
+  options?: Options;
 }
 
-const { bgImage } = Astro.props;
+const { bgImage, options: providedOptions } = Astro.props;
 const currentYear = new Date().getFullYear();
-const options = OptionsSchema.parse(await getOptions());
+const options = providedOptions ?? OptionsSchema.parse(await getOptions());
 ---
 
 <footer class="relative bg-surface-dark text-white overflow-hidden">
