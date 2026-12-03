@@ -135,9 +135,12 @@ export const OptionsSchema = z.object({
     contact_location: z.string(),
     social_links: z.array(SocialLinkSchema).catch([]), // empty repeater → false
     cv_file: z.string().catch(""), // no CV → false → ""
+    ambient_music: z.string().catch(""), // no MP3 → false → ""
     hero: HeroSchema.catch(HeroSchema.parse({})), // group missing → every field undefined
     marquee_label: OptionalTextSchema, // logo marquee title (Home group)
 });
+
+export type Options = z.infer<typeof OptionsSchema>;
 
 export type SocialLink = z.infer<typeof SocialLinkSchema>;
 
