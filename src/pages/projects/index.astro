@@ -10,6 +10,8 @@ const t = useTranslations(getLangFromUrl(Astro.url));
 //* SSR: a project published in WordPress shows up without a new build
 export const prerender = false;
 
+const PAGE_SIZE = 8;
+
 // Projects + their categories (only categories with projects)
 const [projectsJson, categoriesJson] = await Promise.all([
   getPostType("project"),
@@ -17,8 +19,25 @@ const [projectsJson, categoriesJson] = await Promise.all([
 ]);
 const projects = ProjectsSchema.parse(projectsJson);
 const categories = CategoriesSchema.parse(categoriesJson);
+
+// ?page=N → no param = 1 · not a whole number or past the last page → 404
+const currentPage = Number(Astro.url.searchParams.get("page") ?? 1);
+const lastPage = Math.max(1, Math.ceil(projects.length / PAGE_SIZE));
+if (!Number.isInteger(currentPage) || currentPage < 1 || currentPage > lastPage) {
+  return Astro.redirect("/404");
+}
+
+const title =
+  currentPage === 1
+    ? t("projectsPage.title")
+    : `${t("projectsPage.title")} · ${t("blog.page")} ${currentPage}`;
 ---
 
-<Layout title={t("projectsPage.title")} description={t("projectsPage.text")}>
-  <ProjectsGallery projects={projects} categories={categories} />
+<Layout title={title} description={t("projectsPage.text")}>
+  <ProjectsGallery
+    projects={projects}
+    categories={categories}
+    currentPage={currentPage}
+    pageSize={PAGE_SIZE}
+  />
 </Layout>
