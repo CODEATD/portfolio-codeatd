@@ -1,0 +1,73 @@
+---
+import { getLangFromUrl, useTranslations } from "@/i18n/utils";
+
+const t = useTranslations(getLangFromUrl(Astro.url));
+
+interface Props {
+  currentPage: number;
+  lastPage: number;
+  baseUrl: string; // "/projects" or "/projects/category/website"
+}
+
+const { currentPage, lastPage, baseUrl } = Astro.props;
+
+// Page 1 is the clean URL; page N is ?page=N
+const href = (n: number) => (n === 1 ? baseUrl : `${baseUrl}?page=${n}`);
+const prev = currentPage > 1 ? href(currentPage - 1) : undefined;
+const next = currentPage < lastPage ? href(currentPage + 1) : undefined;
+const numbers = Array.from({ length: lastPage }, (_, i) => i + 1);
+
+const arrow =
+  "grid size-10 place-items-center rounded-full border border-bor-light text-lg transition-colors dark:border-neutral-400";
+---
+
+{lastPage > 1 && (
+  <nav
+    aria-label={t("blog.pagination")}
+    class="mt-16 flex items-center justify-center gap-2"
+  >
+    {prev ? (
+      <a
+        href={prev}
+        class:list={[arrow, "hover:border-neutral-500 dark:hover:border-white"]}
+      >
+        <i class="ri-arrow-left-line" aria-hidden="true" />
+        <span class="sr-only">{t("blog.prev")}</span>
+      </a>
+    ) : (
+      <span class:list={[arrow, "opacity-40"]} aria-hidden="true">
+        <i class="ri-arrow-left-line" />
+      </span>
+    )}
+
+    {numbers.map((n) => (
+      <a
+        href={href(n)}
+        aria-current={n === currentPage ? "page" : undefined}
+        class:list={[
+          "grid size-10 place-items-center rounded-full text-sm font-medium transition-colors",
+          n === currentPage
+            ? "bg-neutral-500 text-white dark:bg-primary-500 dark:text-neutral-500"
+            : "text-neutral-400 hover:bg-neutral-50/40 dark:text-neutral-50 dark:hover:bg-black-400",
+        ]}
+      >
+        <span class="sr-only">{t("blog.page")} </span>
+        {n}
+      </a>
+    ))}
+
+    {next ? (
+      <a
+        href={next}
+        class:list={[arrow, "hover:border-neutral-500 dark:hover:border-white"]}
+      >
+        <i class="ri-arrow-right-line" aria-hidden="true" />
+        <span class="sr-only">{t("blog.next")}</span>
+      </a>
+    ) : (
+      <span class:list={[arrow, "opacity-40"]} aria-hidden="true">
+        <i class="ri-arrow-right-line" />
+      </span>
+    )}
+  </nav>
+)}
