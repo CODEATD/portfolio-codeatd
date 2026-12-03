@@ -5,6 +5,7 @@ import Header from "@/components/header/Header.astro";
 import Footer from "@/components/footer/Footer.astro";
 import MagneticButtons from "@/components/ui/MagneticButtons.astro";
 import NavigationProgress from "@/components/ui/NavigationProgress.astro";
+import RadialMenu from "@/components/ui/RadialMenu.astro";
 import { getOptions } from "@/helpers";
 import { OptionsSchema } from "@/types";
 import "@/styles/global.css";
@@ -103,6 +104,7 @@ const options = OptionsSchema.parse(await getOptions());
     </main>
     <slot name="after-main-content" />
     <Footer bgImage={bg.src} options={options} />
+    <RadialMenu options={options} />
     <MagneticButtons />
   </body>
 </html>
