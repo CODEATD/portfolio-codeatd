@@ -10,6 +10,8 @@ const t = useTranslations(getLangFromUrl(Astro.url));
 //* SSR: /projects/category/web-app, /projects/category/mobile-app…
 export const prerender = false;
 
+const PAGE_SIZE = 8;
+
 // Slug from the URL: /projects/category/[slug] → { slug }
 const { slug } = Astro.params;
 
@@ -24,12 +26,33 @@ const categories = CategoriesSchema.parse(categoriesJson);
 const current = categories.find((category) => category.slug === slug);
 if (!current) return Astro.redirect("/404");
 
+// ?page=N → no param = 1 · not a whole number or past the last page → 404
+const inCategory = projects.filter((project) =>
+  project.categorySlugs.includes(current.slug),
+);
+const currentPage = Number(Astro.url.searchParams.get("page") ?? 1);
+const lastPage = Math.max(1, Math.ceil(inCategory.length / PAGE_SIZE));
+if (
+  !Number.isInteger(currentPage) ||
+  currentPage < 1 ||
+  currentPage > lastPage
+) {
+  return Astro.redirect("/404");
+}
+
 const name = toPlainText(current.name);
+const title =
+  currentPage === 1
+    ? `${name} · ${t("projectsPage.title")}`
+    : `${name} · ${t("projectsPage.title")} · ${t("blog.page")} ${currentPage}`;
 ---
 
-<Layout
-  title={`${name} · ${t("projectsPage.title")}`}
-  description={`${name}: ${t("projectsPage.text")}`}
->
-  <ProjectsGallery projects={projects} categories={categories} current={current} />
+<Layout title={title} description={`${name}: ${t("projectsPage.text")}`}>
+  <ProjectsGallery
+    projects={projects}
+    categories={categories}
+    current={current}
+    currentPage={currentPage}
+    pageSize={PAGE_SIZE}
+  />
 </Layout>
