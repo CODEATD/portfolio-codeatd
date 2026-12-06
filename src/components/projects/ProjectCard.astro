@@ -11,7 +11,7 @@ interface Props {
 
 const { project, headingLevel: Heading = "h3", layout = "home" } = Astro.props;
 const gallery = layout === "gallery";
-const { slug, title, category, description, liveUrl, repoUrl, image, technologies } = project;
+const { slug, title, category, description, liveUrl, repoUrl, figmaUrl, image, technologies } = project;
 const t = useTranslations(getLangFromUrl(Astro.url));
 ---
 
@@ -68,7 +68,7 @@ const t = useTranslations(getLangFromUrl(Astro.url));
 
     <!-- Actions ("Leer la historia" → single-project branch) -->
     {
-      (liveUrl || repoUrl) && (
+      (liveUrl || repoUrl || figmaUrl) && (
         <div class="mt-6 flex flex-wrap gap-3">
           {liveUrl && (
             <a href={liveUrl} class="btn-primary" target="_blank" rel="noopener noreferrer">
@@ -81,6 +81,18 @@ const t = useTranslations(getLangFromUrl(Astro.url));
             <a href={repoUrl} class="btn-outline" target="_blank" rel="noopener noreferrer">
               <i class="ri-github-line" aria-hidden="true" />
               {t("projects.code")}
+              <span class="sr-only">: {title} {t("a11y.newTab")}</span>
+            </a>
+          )}
+          {figmaUrl && (
+            <a
+              href={figmaUrl}
+              class={liveUrl ? "btn-outline" : "btn-primary"}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <i class="ri-figma-line" aria-hidden="true" />
+              {t("projects.figma")}
               <span class="sr-only">: {title} {t("a11y.newTab")}</span>
             </a>
           )}
