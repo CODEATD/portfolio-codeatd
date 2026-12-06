@@ -18,6 +18,7 @@ export const ui = {
     "projects.preview": "Vista previa de",
     "projects.live": "Ver sitio",
     "projects.code": "Ver código",
+    "projects.figma": "Ver Figma",
     "projects.more": "Ver más proyectos",
     "projectsPage.title": "Proyectos",
     "projectsPage.heading": "Webs, apps y experimentos que he construido.",
