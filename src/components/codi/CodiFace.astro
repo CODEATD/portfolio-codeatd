@@ -1,0 +1,221 @@
+---
+// Codi face: { } braces + 11 SVG expressions switched via [data-face="..."] + gaze via --look-x / --look-y
+---
+
+<svg
+  viewBox="-26 -20 52 40"
+  class="codi-face size-10 transition-all duration-200 group-aria-expanded:scale-0 group-aria-expanded:opacity-0"
+  aria-hidden="true"
+>
+  <!-- Braces { } in brand gold (never move) -->
+  <path
+    d="M-14 -15 Q-18 -15 -18 -11 L-18 -4 Q-18 0 -22 0 Q-18 0 -18 4 L-18 11 Q-18 15 -14 15 M14 -15 Q18 -15 18 -11 L18 -4 Q18 0 22 0 Q18 0 18 4 L18 11 Q18 15 14 15"
+    fill="none"
+    stroke="currentColor"
+    stroke-width="2.4"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+  />
+
+  <!-- Eyes group shifts smoothly toward the pointer via --look-x / --look-y -->
+  <g class="codi-eyes-track">
+    <!-- 1. Neutral (blinks with CSS) -->
+    <g class="codi-expr codi-expr-neutral text-[#fef8e8]">
+      <g class="codi-eyes-blink">
+        <ellipse cx="-7" cy="0" rx="2.5" ry="4.3" fill="currentColor" />
+        <ellipse cx="7" cy="0" rx="2.5" ry="4.3" fill="currentColor" />
+      </g>
+    </g>
+
+    <!-- 2. Feliz (hover / greeting) -->
+    <g class="codi-expr codi-expr-feliz text-[#fef8e8]">
+      <path
+        d="M-11 3 Q-7 -5 -3 3 M3 3 Q7 -5 11 3"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2.4"
+        stroke-linecap="round"
+      />
+    </g>
+
+    <!-- 3. Cool (music playing) -->
+    <g class="codi-expr codi-expr-cool text-[#fef8e8]">
+      <rect x="-13" y="-4" width="26" height="6" rx="2" fill="currentColor" />
+    </g>
+
+    <!-- 4. Guiño (action click) -->
+    <g class="codi-expr codi-expr-guino text-[#fef8e8]">
+      <ellipse cx="-7" cy="0" rx="2.5" ry="4.3" fill="currentColor" />
+      <path
+        d="M4 5 L10 -5"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2.6"
+        stroke-linecap="round"
+      />
+    </g>
+
+    <!-- 5. Dormido (idle) -->
+    <g class="codi-expr codi-expr-dormido text-[#fef8e8]">
+      <path
+        d="M-11 2 L-3 2 M3 2 L11 2"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2.4"
+        stroke-linecap="round"
+      />
+      <path
+        class="codi-z text-[#f6d365]"
+        d="M8 -11 L12 -11 L8 -7 L12 -7"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.3"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      />
+    </g>
+
+    <!-- 6. Cargando (ClientRouter navigation) -->
+    <g class="codi-expr codi-expr-cargando">
+      <circle class="codi-dot" cx="-8" cy="0" r="2.2" fill="#fef8e8" />
+      <circle class="codi-dot" style="animation-delay:0.15s" cx="0" cy="0" r="2.2" fill="#f6d365" />
+      <circle class="codi-dot" style="animation-delay:0.3s" cx="8" cy="0" r="2.2" fill="#ab8612" />
+    </g>
+
+    <!-- 7. XD (rapid clicks) -->
+    <g class="codi-expr codi-expr-xd text-[#fef8e8]">
+      <path
+        d="M-11 -4 L-4 0 L-11 4 M11 -4 L4 0 L11 4"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2.4"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      />
+    </g>
+
+    <!-- 8. Wow (copy, music on, easter egg) -->
+    <g class="codi-expr codi-expr-wow text-[#fef8e8]">
+      <g transform="translate(-7,0)">
+        <path class="codi-spark" d="M0 -5 L1.2 -1.2 L5 0 L1.2 1.2 L0 5 L-1.2 1.2 L-5 0 L-1.2 -1.2 Z" fill="currentColor" />
+      </g>
+      <g transform="translate(7,0)">
+        <path class="codi-spark" style="animation-delay:0.25s" d="M0 -5 L1.2 -1.2 L5 0 L1.2 1.2 L0 5 L-1.2 1.2 L-5 0 L-1.2 -1.2 Z" fill="currentColor" />
+      </g>
+    </g>
+
+    <!-- 9. Glitch (/404) -->
+    <g class="codi-expr codi-expr-glitch">
+      <g class="codi-glitch-layer">
+        <ellipse cx="-7" cy="0" rx="2.5" ry="4.3" fill="#f6d365" />
+        <ellipse cx="7" cy="0" rx="2.5" ry="4.3" fill="#f6d365" />
+      </g>
+      <ellipse cx="-7" cy="0" rx="2.5" ry="4.3" fill="#fef8e8" />
+      <ellipse cx="7" cy="0" rx="2.5" ry="4.3" fill="#fef8e8" />
+    </g>
+
+    <!-- 10. Sorpresa (tab return) -->
+    <g class="codi-expr codi-expr-sorpresa text-[#fef8e8]">
+      <circle cx="-7" cy="0" r="3.9" fill="currentColor" />
+      <circle cx="7" cy="0" r="3.9" fill="currentColor" />
+    </g>
+
+    <!-- 11. Éxito / Tests ok -->
+    <g class="codi-expr codi-expr-exito text-[#fef8e8]">
+      <path
+        d="M-11 0 L-8 3 L-3 -3 M3 0 L6 3 L11 -3"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2.4"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      />
+    </g>
+  </g>
+</svg>
+
+<style is:global>
+  .codi-eyes-track {
+    transform: translate(var(--look-x, 0px), var(--look-y, 0px));
+    transition: transform 0.14s ease-out;
+  }
+
+  .codi-expr {
+    opacity: 0;
+    transition: opacity 0.16s ease;
+  }
+
+  [data-codi-dock][data-face="neutral"] .codi-expr-neutral,
+  [data-codi-dock][data-face="feliz"] .codi-expr-feliz,
+  [data-codi-dock][data-face="cool"] .codi-expr-cool,
+  [data-codi-dock][data-face="guino"] .codi-expr-guino,
+  [data-codi-dock][data-face="dormido"] .codi-expr-dormido,
+  [data-codi-dock][data-face="cargando"] .codi-expr-cargando,
+  [data-codi-dock][data-face="xd"] .codi-expr-xd,
+  [data-codi-dock][data-face="wow"] .codi-expr-wow,
+  [data-codi-dock][data-face="glitch"] .codi-expr-glitch,
+  [data-codi-dock][data-face="sorpresa"] .codi-expr-sorpresa,
+  [data-codi-dock][data-face="exito"] .codi-expr-exito {
+    opacity: 1;
+  }
+
+  @keyframes codi-blink {
+    0%, 92%, 100% { transform: scaleY(1); }
+    96% { transform: scaleY(0.1); }
+  }
+  .codi-eyes-blink {
+    transform-origin: center;
+    transform-box: fill-box;
+    animation: codi-blink 4.5s ease-in-out infinite;
+  }
+
+  @keyframes codi-z-float {
+    0%, 100% { transform: translate(0, 0); opacity: 0.7; }
+    50% { transform: translate(1.5px, -2px); opacity: 1; }
+  }
+  [data-codi-dock][data-face="dormido"] .codi-z {
+    animation: codi-z-float 2.4s ease-in-out infinite;
+  }
+
+  @keyframes codi-dot-bounce {
+    0%, 80%, 100% { transform: translateY(0); opacity: 0.45; }
+    40% { transform: translateY(-3px); opacity: 1; }
+  }
+  [data-codi-dock][data-face="cargando"] .codi-dot {
+    animation: codi-dot-bounce 0.9s ease-in-out infinite;
+  }
+
+  @keyframes codi-spark-pulse {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.22); }
+  }
+  [data-codi-dock][data-face="wow"] .codi-spark {
+    transform-origin: center;
+    transform-box: fill-box;
+    animation: codi-spark-pulse 0.8s ease-in-out infinite;
+  }
+
+  @keyframes codi-glitch-shift {
+    0%, 82%, 100% { transform: translate(0, 0); opacity: 0; }
+    85% { transform: translate(-2.5px, 0.8px); opacity: 0.85; }
+    89% { transform: translate(2.5px, -0.8px); opacity: 0.85; }
+    93% { transform: translate(-1.5px, 0); opacity: 0.6; }
+  }
+  [data-codi-dock][data-face="glitch"] .codi-glitch-layer {
+    animation: codi-glitch-shift 1.9s steps(2) infinite;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .codi-eyes-track {
+      transform: none !important;
+      transition: none !important;
+    }
+    .codi-eyes-blink,
+    .codi-z,
+    .codi-dot,
+    .codi-spark,
+    .codi-glitch-layer {
+      animation: none !important;
+    }
+  }
+</style>

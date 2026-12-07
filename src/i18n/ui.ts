@@ -104,6 +104,8 @@ export const ui = {
     "floating.whatsappLabel": "Escribir por WhatsApp",
     "floating.linkedin": "LinkedIn",
     "floating.linkedinLabel": "Abrir LinkedIn",
+    "floating.muteCodi": "Silenciar a Codi",
+    "floating.unmuteCodi": "Activar a Codi",
     "notFound.title": "Página no encontrada",
     "notFound.text": "La página que buscas no existe o se ha movido.",
     "notFound.home": "Volver al inicio",
