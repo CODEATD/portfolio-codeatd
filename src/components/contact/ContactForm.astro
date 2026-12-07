@@ -182,21 +182,25 @@ const projectTypes = ["Sitio web", "App web", "WordPress headless", "Oferta de e
       if (issues.length > 0) {
         issues.forEach((issue) => notyf.error(issue.message));
         form.querySelector<HTMLElement>(`[name="${String(issues[0].path[0])}"]`)?.focus();
+        document.dispatchEvent(new CustomEvent("codi:form", { detail: { ok: false } }));
         return;
       }
 
       // 2. Network or server error (WordPress down, wrong URL…)
       if (error) {
         notyf.error(networkError ?? "");
+        document.dispatchEvent(new CustomEvent("codi:form", { detail: { ok: false } }));
         return;
       }
 
       // 3. CF7 answered: sent or not
       if (data.error) {
         notyf.error(data.message);
+        document.dispatchEvent(new CustomEvent("codi:form", { detail: { ok: false } }));
         return;
       }
       notyf.success(data.message);
+      document.dispatchEvent(new CustomEvent("codi:form", { detail: { ok: true } }));
       form.reset();
       updateCounter();
     });

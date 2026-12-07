@@ -19,15 +19,17 @@ A **headless WordPress** site: content is managed in WordPress (ACF + REST API) 
 ## How it works
 
 - **Static by default.** Home, `/blog`, category pages and `/contact` are generated at build time from the WordPress REST API.
-- **Server-rendered where it helps.** Single blog posts (`/blog/[slug]`) render on each request, so new posts appear without a rebuild.
+- **Server-rendered where it helps.** Single blog posts (`/blog/[slug]`) and the projects catalog (`/projects`, with category filtering and pagination) render on each request, so new content appears without a rebuild.
 - **Contact form.** The form posts to an Astro Action, which validates the input with Zod and forwards it to Contact Form 7. The mail provider's API key lives only in WordPress, never in this repo.
 - **Typed content.** Every WordPress response goes through a Zod schema (`src/types`), so missing or malformed fields fail loudly at build time instead of breaking the page.
 
 ## Features
 
 - Sections driven by ACF: hero, about, stack, experience, projects, showreel, testimonials, FAQ and blog.
+- Projects catalog (`/projects`) with category filtering, list/grid views, pagination and optional live, GitHub and Figma links.
 - Blog with pagination, categories, reading time, syntax highlighting and share links.
 - Contact page with validation, toasts, a honeypot and an animated clients map.
+- Persistent **Codi** floating assistant & GSAP radial dock (ambient lofi audio from ACF, pointer gaze, contextual tips, mute toggle and quick links).
 - Light / dark theme with a circular reveal, page transitions and reduced-motion support.
 
 ## Getting started
@@ -57,12 +59,14 @@ CF7_FEEDBACK_URL=https://your-wordpress-site/wp-json/contact-form-7/v1/contact-f
 ```text
 src/
 ├── actions/      # Astro Actions (contact form)
-├── assets/       # Images processed by astro:assets
-├── components/   # One folder per section, plus shared UI
-├── config/       # Site config: navigation, metadata
+├── assets/       # Images and brand SVGs processed by astro:assets
+├── components/   # One folder per section, shared UI and self-contained codi/
+├── config/       # Site config: navigation, metadata, brands
 ├── helpers/      # WordPress fetch helpers, formatting
+├── i18n/         # UI strings and translation helpers
 ├── layouts/      # Base layout (SEO, theme, transitions)
-├── pages/        # Routes: home, blog, contact, 404
+├── pages/        # Routes: home, projects, blog, contact, 404
+├── scripts/      # Client modules (codi/ assistant & audio)
 ├── styles/       # Tailwind theme tokens and utilities
 └── types/        # Zod schemas for WordPress data
 ```

@@ -1,7 +1,5 @@
 import { gsap } from "gsap";
-
-const TARGET_VOLUME = 0.22; // discreet background level
-const FADE_SECONDS = 0.75;
+import { CODI_CONFIG } from "./config";
 
 // Build a smooth sine wave path inside viewBox "0 0 28 16"
 function buildWavePath(amplitude: number, phase: number) {
@@ -14,7 +12,7 @@ function buildWavePath(amplitude: number, phase: number) {
   return points.join(" ");
 }
 
-export function initAmbientAudio(
+export function initCodiAudio(
   root: HTMLElement,
   onStateChange?: (playing: boolean) => void,
 ) {
@@ -81,7 +79,7 @@ export function initAmbientAudio(
     if (!audio) return;
     gsap.killTweensOf(audio);
     await audio.play();
-    gsap.to(audio, { volume: TARGET_VOLUME, duration: FADE_SECONDS, ease: "power2.out" });
+    gsap.to(audio, { volume: CODI_CONFIG.audioVolume, duration: CODI_CONFIG.audioFadeSeconds, ease: "power2.out" });
   }
 
   function fadeOut() {
@@ -89,7 +87,7 @@ export function initAmbientAudio(
     gsap.killTweensOf(audio);
     gsap.to(audio, {
       volume: 0,
-      duration: FADE_SECONDS,
+      duration: CODI_CONFIG.audioFadeSeconds,
       ease: "power2.in",
       onComplete: () => {
         if (!playing || pausedByTab) audio?.pause();
@@ -105,13 +103,11 @@ export function initAmbientAudio(
       if (playing) await fadeIn();
       else fadeOut();
     } catch {
-      // Blocked playback or invalid URL → revert cleanly
       playing = false;
       updateUI(false);
     }
   });
 
-  // Pause gently when leaving the browser tab; resume on return if it was active
   document.addEventListener("visibilitychange", () => {
     if (document.hidden && playing) {
       pausedByTab = true;

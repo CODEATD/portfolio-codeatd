@@ -1,6 +1,7 @@
 ---
 import type { Options } from "@/types";
-import CodiFace from "@/components/ui/CodiFace.astro";
+import CodiFace from "@/components/codi/CodiFace.astro";
+import CodiBubble from "@/components/codi/CodiBubble.astro";
 import { getLangFromUrl, useTranslations } from "@/i18n/utils";
 
 const t = useTranslations(getLangFromUrl(Astro.url));
@@ -72,16 +73,18 @@ const tooltipClass =
   "pointer-events-none absolute right-full top-1/2 mr-2.5 -translate-y-1/2 translate-x-1 whitespace-nowrap rounded-full border border-bor-light bg-surface-light px-2.5 py-1 text-[11px] font-medium text-neutral-500 opacity-0 shadow-sm transition-all duration-150 group-hover/item:translate-x-0 group-hover/item:opacity-100 group-focus-visible/item:translate-x-0 group-focus-visible/item:opacity-100 dark:border-neutral-400 dark:bg-surface-dark dark:text-white";
 ---
 
-<!-- transition:persist keeps the DOM node (and playing music) alive across ClientRouter navigations -->
+<!-- Self-contained Codi dock: transition:persist keeps music, gaze and brain alive across navigations -->
 {
   items.length > 0 && (
     <div
-      data-radial-menu
+      data-codi-dock
       data-face="neutral"
-      transition:persist="radial-menu"
+      transition:persist="codi-dock"
       class="fixed right-5 bottom-5 z-40 sm:right-7 sm:bottom-7"
     >
-      <!-- Radial actions (hidden + inert while closed so keyboard Tab skips them) -->
+      <CodiBubble />
+
+      <!-- Radial actions (inert while closed so keyboard Tab skips them) -->
       <div data-radial-items inert aria-hidden="true" class="pointer-events-none relative size-14">
         {
           items.map((item) =>
@@ -131,7 +134,17 @@ const tooltipClass =
         }
       </div>
 
-      <!-- Trigger button: Codi Light (dark circle + golden ring, × when open) -->
+      <!-- Subtle pill to re-enable Codi speech if previously muted (shown only while menu is open) -->
+      <button
+        type="button"
+        data-codi-unmute
+        class="codi-unmute pointer-events-none absolute right-17 bottom-2.5 whitespace-nowrap rounded-full border border-bor-light bg-surface-light px-3 py-1.5 text-[11px] font-medium text-neutral-500 opacity-0 shadow-md transition-all duration-150 hover:border-primary-500 hover:text-neutral-500 dark:border-neutral-400 dark:bg-surface-dark dark:text-neutral-100 dark:hover:border-primary-500 dark:hover:text-primary-500"
+      >
+        <i class="ri-chat-smile-2-line mr-1" aria-hidden="true" />
+        {t("floating.unmuteCodi")}
+      </button>
+
+      <!-- Trigger button: Codi face (dark circle + golden ring, × when open) -->
       <button
         type="button"
         data-radial-trigger
@@ -164,8 +177,14 @@ const tooltipClass =
     100% { transform: scale(1.42); opacity: 0; }
   }
 
-  [data-radial-menu][data-playing="true"]:not([data-open="true"]) [data-music-ring] {
+  [data-codi-dock][data-playing="true"]:not([data-open="true"]) [data-music-ring] {
     animation: music-pulse 1.8s ease-out infinite;
+  }
+
+  [data-codi-dock][data-open="true"][data-muted="true"] .codi-unmute {
+    opacity: 1;
+    pointer-events: auto;
+    cursor: pointer;
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -177,34 +196,35 @@ const tooltipClass =
 
 <script>
   import { gsap } from "gsap";
-  import { initAmbientAudio } from "@/scripts/ambient-audio";
+  import { CODI_CONFIG, type Face } from "@/scripts/codi/config";
+  import { initCodiAudio } from "@/scripts/codi/audio";
+  import { initCodiGaze } from "@/scripts/codi/gaze";
+  import { initCodiBrain, isNotFoundPage } from "@/scripts/codi/brain";
 
-  type Face = "neutral" | "feliz" | "cool" | "guino" | "dormido" | "cargando" | "xd" | "wow" | "glitch";
-
-  function initRadialMenu() {
-    const root = document.querySelector<HTMLElement>("[data-radial-menu]");
+  function initCodiDock() {
+    const root = document.querySelector<HTMLElement>("[data-codi-dock]");
     if (!root || root.dataset.ready === "true") return;
     root.dataset.ready = "true";
 
     const trigger = root.querySelector<HTMLButtonElement>("[data-radial-trigger]");
     const container = root.querySelector<HTMLElement>("[data-radial-items]");
+    const unmuteBtn = root.querySelector<HTMLButtonElement>("[data-codi-unmute]");
     const items = Array.from(root.querySelectorAll<HTMLElement>(".radial-item"));
     if (!trigger || !container || items.length === 0) return;
 
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const radius = 104;
-    const IDLE_MS = 45_000;
 
     let open = false;
     let playing = false;
     let hovering = false;
     let loading = false;
+    let sleeping = false;
     let tempFace: Face | null = null;
     let tempTimer: number | undefined;
     let idleTimer: number | undefined;
     let clickTimes: number[] = [];
 
-    const is404 = () => location.pathname === "/404" || document.title.includes("404");
+    const is404 = isNotFoundPage;
 
     function syncFace() {
       if (loading) root!.dataset.face = "cargando";
@@ -212,27 +232,35 @@ const tooltipClass =
       else if (hovering) root!.dataset.face = "feliz";
       else if (is404()) root!.dataset.face = "glitch";
       else if (playing) root!.dataset.face = "cool";
+      else if (sleeping) root!.dataset.face = "dormido";
       else root!.dataset.face = "neutral";
     }
 
-    function flashFace(face: Face, ms = 1150) {
-      tempFace = face;
+    function flashFace(face: Face | null, ms = 1150) {
       window.clearTimeout(tempTimer);
-      tempTimer = window.setTimeout(() => {
-        tempFace = null;
-        syncFace();
-      }, ms);
+      tempFace = face;
+      if (face) {
+        sleeping = false;
+        tempTimer = window.setTimeout(() => {
+          tempFace = null;
+          syncFace();
+        }, ms);
+      }
       syncFace();
     }
 
     function resetIdle() {
-      if (root!.dataset.face === "dormido") syncFace();
+      if (sleeping) {
+        sleeping = false;
+        syncFace();
+      }
       window.clearTimeout(idleTimer);
       idleTimer = window.setTimeout(() => {
         if (!open && !playing && !hovering && !loading && !tempFace && !is404()) {
-          root!.dataset.face = "dormido";
+          sleeping = true;
+          syncFace();
         }
-      }, IDLE_MS);
+      }, CODI_CONFIG.sleepAfter);
     }
 
     gsap.set(items, { x: 0, y: 0, scale: 0.4, autoAlpha: 0 });
@@ -255,8 +283,8 @@ const tooltipClass =
           const step = items.length > 1 ? i / (items.length - 1) : 0.5;
           const angle = Math.PI - step * (Math.PI / 2);
           gsap.to(el, {
-            x: Math.round(Math.cos(angle) * radius),
-            y: Math.round(-Math.sin(angle) * radius),
+            x: Math.round(Math.cos(angle) * CODI_CONFIG.menuRadius),
+            y: Math.round(-Math.sin(angle) * CODI_CONFIG.menuRadius),
             scale: 1,
             autoAlpha: 1,
             duration: reduced ? 0.01 : 0.55,
@@ -280,13 +308,28 @@ const tooltipClass =
       }
     }
 
+    // Plug in gaze & contained brain
+    initCodiGaze(root, trigger);
+    const brain = initCodiBrain(root, {
+      onFace: flashFace,
+      isOpen: () => open,
+      isPlaying: () => playing,
+      isSleeping: () => sleeping,
+    });
+
+    unmuteBtn?.addEventListener("click", (e) => {
+      e.stopPropagation();
+      brain?.setMuted(false);
+      setOpen(false);
+      brain?.say({ face: "feliz", text: "¡Aquí estoy de vuelta!" }, 3, true);
+    });
+
     trigger.addEventListener("click", () => {
-      // 3 rapid clicks within 1.2 s → playful XD face
       const now = Date.now();
-      clickTimes = [...clickTimes.filter((t) => now - t < 1200), now];
+      clickTimes = [...clickTimes.filter((t) => now - t < CODI_CONFIG.cooldowns.rapidClick), now];
       if (clickTimes.length >= 3) {
         clickTimes = [];
-        flashFace("xd", 1300);
+        brain?.onRapidClick();
       }
       setOpen(!open);
     });
@@ -301,13 +344,10 @@ const tooltipClass =
       syncFace();
     });
 
-    // Wake Codi on activity
     ["mousemove", "scroll", "keydown", "pointerdown"].forEach((ev) => {
       window.addEventListener(ev, resetIdle, { passive: true });
     });
 
-    // Subtle reactions to page events (no timers, zero overhead)
-    document.addEventListener("copy", () => flashFace("wow", 1100));
     document.addEventListener("astro:before-preparation", () => {
       loading = true;
       syncFace();
@@ -315,9 +355,9 @@ const tooltipClass =
     document.addEventListener("astro:after-swap", () => {
       loading = false;
       syncFace();
+      brain?.onNavigate();
     });
 
-    // Close on Escape or outside click
     document.addEventListener("keydown", (event) => {
       if (event.key === "Escape" && open) {
         setOpen(false);
@@ -337,13 +377,12 @@ const tooltipClass =
       });
     });
 
-    initAmbientAudio(root, (isPlaying) => {
+    initCodiAudio(root, (isPlaying) => {
       playing = isPlaying;
       resetIdle();
-      if (isPlaying) flashFace("wow", 1000);
-      else syncFace();
+      brain?.onMusicToggle(isPlaying);
     });
   }
 
-  document.addEventListener("astro:page-load", initRadialMenu);
+  document.addEventListener("astro:page-load", initCodiDock);
 </script>

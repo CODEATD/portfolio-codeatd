@@ -1,0 +1,54 @@
+---
+import { getLangFromUrl, useTranslations } from "@/i18n/utils";
+
+const t = useTranslations(getLangFromUrl(Astro.url));
+---
+
+<!-- Discreet speech bubble: no aria-live on automatic thoughts so screen readers are never interrupted -->
+<div
+  data-codi-bubble
+  data-visible="false"
+  class="codi-bubble pointer-events-none absolute right-0 bottom-17 w-max max-w-[235px] rounded-2xl border border-bor-light bg-surface-light px-3.5 py-2.5 text-xs leading-snug text-neutral-500 shadow-lg transition-all duration-200 sm:right-17 sm:bottom-1.5 sm:max-w-[260px] dark:border-neutral-400 dark:bg-surface-dark dark:text-[#fef8e8]"
+>
+  <div class="flex items-start gap-2">
+    <div class="min-w-0 flex-1">
+      <p data-codi-text class="text-pretty"></p>
+      <a
+        data-codi-link
+        href="#"
+        target="_blank"
+        rel="noopener noreferrer"
+        class="mt-1.5 hidden font-medium text-neutral-500 underline decoration-primary-500 underline-offset-2 hover:text-primary-600 dark:text-primary-500 dark:hover:text-primary-400"
+      ></a>
+    </div>
+    <button
+      type="button"
+      data-codi-mute
+      aria-label={t("floating.muteCodi")}
+      title={t("floating.muteCodi")}
+      class="-mr-1 -mt-0.5 grid size-5 shrink-0 cursor-pointer place-items-center rounded-full text-neutral-300 transition-colors hover:bg-neutral-50 hover:text-neutral-500 dark:text-neutral-200 dark:hover:bg-neutral-500 dark:hover:text-white"
+    >
+      <i class="ri-close-line text-sm" aria-hidden="true" />
+    </button>
+  </div>
+</div>
+
+<style is:global>
+  .codi-bubble {
+    opacity: 0;
+    transform: translateY(6px) scale(0.96);
+  }
+
+  .codi-bubble[data-visible="true"] {
+    opacity: 1;
+    pointer-events: auto;
+    transform: translateY(0) scale(1);
+  }
+
+  /* Hide bubble whenever the radial fan is open so they never overlap */
+  [data-codi-dock][data-open="true"] .codi-bubble {
+    opacity: 0 !important;
+    pointer-events: none !important;
+    transform: translateY(6px) scale(0.96) !important;
+  }
+</style>
