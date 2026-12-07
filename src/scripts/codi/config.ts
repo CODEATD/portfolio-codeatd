@@ -24,20 +24,24 @@ export const CODI_CONFIG = {
   // Gaze tracking
   gazeMaxOffset: 2.8, // max px the eyes shift toward the pointer
 
-  // Contained brain timings (much calmer than the demo lab)
+  // Contained brain timings (lively enough for real visits, never spammy)
   sleepAfter: 50_000, // ms idle → Codi falls asleep
-  thoughtMin: 65_000, // min ms between spontaneous thoughts
-  thoughtMax: 95_000, // max ms between spontaneous thoughts
+  thoughtMin: 35_000, // min ms between spontaneous thoughts
+  thoughtMax: 55_000, // max ms between spontaneous thoughts
   bubbleMinMs: 3_600, // minimum time a speech bubble stays visible
   bubbleMaxMs: 6_500, // maximum time a speech bubble stays visible
   typeSpeedMs: 22, // typewriter speed per character
   greetDelayMs: 2_200, // delay after idle before the once-per-session greeting
+  routeDelayMs: 650, // delay after route swap before one-time route welcome
 
-  // Cooldowns per event (ms) so Codi never spams
-  hoverIntentMs: 140, // brief rest on a logo before commenting (avoids flicker on fast sweeps)
+  // Hover intent & cooldowns per event (ms) so Codi never spams
+  hoverIntentMs: 140, // brief rest on a logo/element before commenting
   cooldowns: {
-    hoverSameKey: 6_000, // wait before repeating the exact same logo
+    hoverSameKey: 6_000, // wait before repeating the exact same marquee logo
+    hoverUiKey: 20_000, // calmer wait before repeating a UI element comment
     copy: 14_000,
+    codeCopy: 6_000,
+    theme: 3_000,
     bottom: 45_000,
     returnTab: 30_000,
     music: 4_000,
@@ -47,6 +51,8 @@ export const CODI_CONFIG = {
   // Storage keys
   muteKey: "codi-muted",
   greetSessionKey: "codi-greeted",
+  faqSessionKey: "codi-seen-faq",
+  routeSessionPrefix: "codi-route-",
 
   // Full interactive lab URL (for easter egg & console hint)
   labUrl: "https://codeatd-codi.netlify.app/",

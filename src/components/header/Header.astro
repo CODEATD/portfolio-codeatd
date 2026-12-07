@@ -37,7 +37,7 @@ const t = useTranslations(getLangFromUrl(Astro.url));
         <!-- Magnetic zone: a bit bigger than the button (p-3), so the pull starts before touching it -->
         <span class="-m-3 hidden p-3 md:inline-block" data-magnetic>
           <span class="inline-block" data-magnetic-target>
-            <a href="/contact" class="btn-primary">
+            <a href="/contact" data-codi="cta-talk" class="btn-primary">
               <span class="inline-flex items-center gap-1.5" data-magnetic-label>
                 {t("nav.cta")} <i class="ri-arrow-right-up-line text-base"></i>
               </span>

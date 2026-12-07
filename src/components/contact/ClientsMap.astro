@@ -11,7 +11,7 @@ const { markers } = Astro.props;
 ---
 
 <!-- The data travels in data-* and the element builds the map -->
-<clients-map data-markers={JSON.stringify(markers)} class="block">
+<clients-map data-markers={JSON.stringify(markers)} data-codi="clients-map" class="block">
   <div
     class="clients-map relative z-0 isolate h-90 overflow-hidden rounded-3xl border border-bor-light sm:h-115 dark:border-neutral-400"
     aria-hidden="true"

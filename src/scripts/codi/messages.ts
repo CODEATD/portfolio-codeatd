@@ -30,6 +30,21 @@ export const CODI_MESSAGES = {
     ],
   },
 
+  routes: {
+    "/projects": {
+      face: "cool",
+      text: "Aquí está el trabajo real. Filtra por categoría o abre los Figma.",
+    },
+    "/blog": {
+      face: "guino",
+      text: "Apuntes técnicos, código real y cero relleno.",
+    },
+    "/contact": {
+      face: "feliz",
+      text: "¿Tienes una idea? Escribe aquí o abre mi menú para WhatsApp.",
+    },
+  } as Record<string, CodiLine>,
+
   events: {
     musicOn: [
       { face: "wow", text: "Modo lofi activado. Ahora sí sube la productividad." },
@@ -40,10 +55,29 @@ export const CODI_MESSAGES = {
       { face: "neutral", text: "Silencio en el estudio." },
       { face: "guino", text: "Pausa musical. Aquí sigo atento." },
     ],
+    themeLight: [
+      { face: "sorpresa", text: "¿Modo claro? Mis ojos de terminal sufren… pero respeto tu valentía." },
+      { face: "xd", text: "¡Demasiada luz! Dame un segundo para ajustar el contraste." },
+    ],
+    themeDark: [
+      { face: "cool", text: "Modo oscuro activado. Ahora sí volvimos a la civilización." },
+      { face: "exito", text: "Dark mode: tus ojos y mi batería te lo agradecen." },
+    ],
     copy: [
       { face: "wow", text: "¡Copiado! Buen ojo." },
       { face: "guino", text: "Ctrl+C aprobado. Úsalo con sabiduría." },
       { face: "feliz", text: "Directo al portapapeles. Sin juicios." },
+    ],
+    codeCopy: [
+      { face: "exito", text: "Snippet copiado. Ojalá compile a la primera." },
+      { face: "guino", text: "Código listo para pegar. No olvides probarlo antes de prod." },
+    ],
+    formSuccess: [
+      { face: "exito", text: "¡Mensaje enviado! Ya le aviso a Adolfo por interno." },
+      { face: "feliz", text: "¡Recibido! Te responde en menos de 24 horas." },
+    ],
+    faq: [
+      { face: "guino", text: "Buenas preguntas. Si te queda alguna duda, en Contacto la resolvemos." },
     ],
     returnTab: [
       { face: "sorpresa", text: "¡Volviste! Pensé que me habías dejado en visto." },
@@ -112,5 +146,16 @@ export const CODI_MESSAGES = {
     mongodb: { face: "cool", text: "MongoDB: documentos flexibles cuando el esquema evoluciona rápido." },
     gsap: { face: "cool", text: "GSAP: animaciones suaves y precisas (como mi abanico radial)." },
     woocommerce: { face: "feliz", text: "WooCommerce: e-commerce real a medida y sin plantillas infladas." },
+  } as Record<string, CodiLine>,
+
+  // Calmer hover reactions for curated page UI elements (20 s cooldown per element)
+  uiHover: {
+    "cta-talk": { face: "feliz", text: "No muerde. Responde en menos de 24 horas." },
+    cv: { face: "guino", text: "CV al día y sin relleno. También lo tengo en mi menú." },
+    showreel: { face: "wow", text: "Showreel en marcha: proyectos reales en menos de un minuto." },
+    "figma-btn": { face: "feliz", text: "El diseño original en Figma, frame por frame." },
+    "codi-self": { face: "xd", text: "¡Ey, ese soy yo! Confirmo que salí bien en la foto." },
+    "clients-map": { face: "cool", text: "Clientes en varios países… todo coordinado desde Venezuela." },
+    clock: { face: "guino", text: "Hora local de Adolfo. Si es tarde, igual suele responder." },
   } as Record<string, CodiLine>,
 } as const;

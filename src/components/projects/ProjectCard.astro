@@ -16,6 +16,7 @@ const t = useTranslations(getLangFromUrl(Astro.url));
 ---
 
 <article
+  data-codi={slug === "codi" ? "codi-self" : undefined}
   class:list={[
     "project-anim-card group/card grid grid-cols-1 gap-6",
     gallery
@@ -87,6 +88,7 @@ const t = useTranslations(getLangFromUrl(Astro.url));
           {figmaUrl && (
             <a
               href={figmaUrl}
+              data-codi="figma-btn"
               class={liveUrl ? "btn-outline" : "btn-primary"}
               target="_blank"
               rel="noopener noreferrer"

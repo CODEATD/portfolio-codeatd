@@ -7,7 +7,7 @@ const t = useTranslations(getLangFromUrl(Astro.url));
 ---
 
 <Layout title={t("notFound.title")}>
-  <section class="grid min-h-[60vh] place-items-center py-20 text-center">
+  <section data-codi-page="404" class="grid min-h-[60vh] place-items-center py-20 text-center">
     <div>
       <p class="text-xs font-semibold uppercase tracking-[0.2em] text-neutral-500 dark:text-primary-500">
         Error 404

@@ -28,6 +28,28 @@ function readMuted() {
   }
 }
 
+function readSessionFlag(key: string) {
+  try {
+    return sessionStorage.getItem(key) === "true";
+  } catch {
+    return false;
+  }
+}
+
+function writeSessionFlag(key: string) {
+  try {
+    sessionStorage.setItem(key, "true");
+  } catch {}
+}
+
+export function isNotFoundPage() {
+  return (
+    Boolean(document.querySelector('[data-codi-page="404"]')) ||
+    location.pathname === "/404" ||
+    document.title.includes("404")
+  );
+}
+
 export function initCodiBrain(root: HTMLElement, hooks: BrainHooks) {
   const bubble = root.querySelector<HTMLElement>("[data-codi-bubble]");
   const textEl = root.querySelector<HTMLElement>("[data-codi-text]");
@@ -41,6 +63,7 @@ export function initCodiBrain(root: HTMLElement, hooks: BrainHooks) {
   let hideTimer: number | undefined;
   let typeTimer: number | undefined;
   let thoughtTimer: number | undefined;
+  let routeTimer: number | undefined;
   let scrolling = false;
   let scrollTimer: number | undefined;
   let leftTabAt = 0;
@@ -157,6 +180,27 @@ export function initCodiBrain(root: HTMLElement, hooks: BrainHooks) {
     );
   }
 
+  function checkRouteComment() {
+    window.clearTimeout(routeTimer);
+    if (isNotFoundPage()) {
+      say(CODI_MESSAGES.events.notFound[0], 3);
+      return;
+    }
+    const cleanPath = location.pathname.replace(/\/$/, "") || "/";
+    const routeLine = CODI_MESSAGES.routes[cleanPath];
+    if (!routeLine) return;
+
+    const flag = `${CODI_CONFIG.routeSessionPrefix}${cleanPath}`;
+    if (readSessionFlag(flag)) return;
+
+    routeTimer = window.setTimeout(() => {
+      if (!muted && !hooks.isOpen() && !scrolling && busyPrio === 0) {
+        writeSessionFlag(flag);
+        say(routeLine, 2);
+      }
+    }, CODI_CONFIG.routeDelayMs);
+  }
+
   // Mute button inside bubble
   muteBtn?.addEventListener("click", (e) => {
     e.stopPropagation();
@@ -181,9 +225,20 @@ export function initCodiBrain(root: HTMLElement, hooks: BrainHooks) {
     { passive: true },
   );
 
-  // Copy event
+  // Copy event (native selection copy)
   document.addEventListener("copy", () => {
     if (ready("copy")) say(pick("copy", CODI_MESSAGES.events.copy), 2);
+  });
+
+  // Decoupled contact form outcome event (dispatched by ContactForm.astro)
+  document.addEventListener("codi:form", (event) => {
+    const ok = Boolean((event as CustomEvent<{ ok?: boolean }>).detail?.ok);
+    if (ok) {
+      say(pick("formSuccess", CODI_MESSAGES.events.formSuccess), 3);
+    } else {
+      // Face-only reaction on error so we never overlap Notyf error toasts
+      hooks.onFace("sorpresa", 1800);
+    }
   });
 
   // Return to tab after >= 15 s away
@@ -195,8 +250,40 @@ export function initCodiBrain(root: HTMLElement, hooks: BrainHooks) {
     }
   });
 
-  // Passive hover over LogoMarquee items marked with data-codi="..."
-  // Brief intent delay avoids flicker on fast mouse sweeps, while switching logos reacts immediately.
+  // Delegated click reactions (theme toggle, blog code copy, first FAQ open) — zero coupling
+  document.addEventListener("click", (event) => {
+    const target = event.target as Element | null;
+    if (!target) return;
+
+    if (target.closest("#theme-toggle")) {
+      window.setTimeout(() => {
+        if (!ready("theme")) return;
+        const isDark = document.documentElement.classList.contains("dark");
+        say(
+          pick(
+            isDark ? "themeDark" : "themeLight",
+            isDark ? CODI_MESSAGES.events.themeDark : CODI_MESSAGES.events.themeLight,
+          ),
+          3,
+        );
+      }, 90);
+      return;
+    }
+
+    if (target.closest("[data-copy-code]")) {
+      if (ready("codeCopy")) say(pick("codeCopy", CODI_MESSAGES.events.codeCopy), 2);
+      return;
+    }
+
+    if (target.closest(".faq-item > summary")) {
+      if (!readSessionFlag(CODI_CONFIG.faqSessionKey)) {
+        writeSessionFlag(CODI_CONFIG.faqSessionKey);
+        say(CODI_MESSAGES.events.faq[0], 2);
+      }
+    }
+  });
+
+  // Passive hover over LogoMarquee (snappy 6 s per-logo cooldown) & curated UI (calmer 20 s)
   let hoverTimer: number | undefined;
   const hoverKeyAt: Record<string, number> = {};
 
@@ -208,14 +295,20 @@ export function initCodiBrain(root: HTMLElement, hooks: BrainHooks) {
     if (prev === el) return;
 
     const key = el.dataset.codi ?? "";
-    const line = CODI_MESSAGES.hover[key];
+    const isMarquee = Object.prototype.hasOwnProperty.call(CODI_MESSAGES.hover, key);
+    const line = isMarquee ? CODI_MESSAGES.hover[key] : CODI_MESSAGES.uiHover[key];
     if (!line) return;
+
+    const cooldown = isMarquee
+      ? CODI_CONFIG.cooldowns.hoverSameKey
+      : CODI_CONFIG.cooldowns.hoverUiKey;
 
     window.clearTimeout(hoverTimer);
     hoverTimer = window.setTimeout(() => {
       if (muted || hooks.isOpen()) return;
+      if (!isMarquee && scrolling) return;
       const now = Date.now();
-      if (hoverKeyAt[key] && now - hoverKeyAt[key] < CODI_CONFIG.cooldowns.hoverSameKey) return;
+      if (hoverKeyAt[key] && now - hoverKeyAt[key] < cooldown) return;
       hoverKeyAt[key] = now;
       say(line, 2);
     }, CODI_CONFIG.hoverIntentMs);
@@ -260,24 +353,19 @@ export function initCodiBrain(root: HTMLElement, hooks: BrainHooks) {
 
   // Greeting once per session (deferred via requestIdleCallback → 0 ms LCP impact)
   const startBrain = () => {
-    const is404 = location.pathname === "/404" || document.title.includes("404");
-    if (is404) {
-      say(CODI_MESSAGES.events.notFound[0], 2);
+    if (isNotFoundPage()) {
+      say(CODI_MESSAGES.events.notFound[0], 3);
     } else if (!muted) {
-      let alreadyGreeted = false;
-      try {
-        alreadyGreeted = sessionStorage.getItem(CODI_CONFIG.greetSessionKey) === "true";
-      } catch {}
-      if (!alreadyGreeted) {
-        try {
-          sessionStorage.setItem(CODI_CONFIG.greetSessionKey, "true");
-        } catch {}
+      if (!readSessionFlag(CODI_CONFIG.greetSessionKey)) {
+        writeSessionFlag(CODI_CONFIG.greetSessionKey);
         window.setTimeout(() => {
           if (!hooks.isOpen() && !scrolling) {
             const part = dayPart(new Date().getHours());
             say(pick(`greet-${part}`, CODI_MESSAGES.greet[part]), 2);
           }
         }, CODI_CONFIG.greetDelayMs);
+      } else {
+        checkRouteComment();
       }
     }
     scheduleThought();
@@ -296,10 +384,16 @@ export function initCodiBrain(root: HTMLElement, hooks: BrainHooks) {
     setMuted,
     onMusicToggle: (playing: boolean) => {
       if (ready("music")) {
-        say(pick(playing ? "musicOn" : "musicOff", playing ? CODI_MESSAGES.events.musicOn : CODI_MESSAGES.events.musicOff), 3);
+        say(
+          pick(
+            playing ? "musicOn" : "musicOff",
+            playing ? CODI_MESSAGES.events.musicOn : CODI_MESSAGES.events.musicOff,
+          ),
+          3,
+        );
       }
     },
     onRapidClick: () => say(pick("rapidClick", CODI_MESSAGES.events.rapidClick), 3),
-    onNotFound: () => say(CODI_MESSAGES.events.notFound[0], 2),
+    onNavigate: checkRouteComment,
   };
 }

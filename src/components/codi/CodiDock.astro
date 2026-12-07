@@ -199,7 +199,7 @@ const tooltipClass =
   import { CODI_CONFIG, type Face } from "@/scripts/codi/config";
   import { initCodiAudio } from "@/scripts/codi/audio";
   import { initCodiGaze } from "@/scripts/codi/gaze";
-  import { initCodiBrain } from "@/scripts/codi/brain";
+  import { initCodiBrain, isNotFoundPage } from "@/scripts/codi/brain";
 
   function initCodiDock() {
     const root = document.querySelector<HTMLElement>("[data-codi-dock]");
@@ -224,7 +224,7 @@ const tooltipClass =
     let idleTimer: number | undefined;
     let clickTimes: number[] = [];
 
-    const is404 = () => location.pathname === "/404" || document.title.includes("404");
+    const is404 = isNotFoundPage;
 
     function syncFace() {
       if (loading) root!.dataset.face = "cargando";
@@ -355,7 +355,7 @@ const tooltipClass =
     document.addEventListener("astro:after-swap", () => {
       loading = false;
       syncFace();
-      if (is404()) brain?.onNotFound();
+      brain?.onNavigate();
     });
 
     document.addEventListener("keydown", (event) => {

@@ -11,9 +11,10 @@ const { location = "", class: className = "", variant = "pill" } = Astro.props;
 
 {
   variant === "plain" ? (
-    <span class={`live-clock-display font-mono tabular-nums ${className}`}>--:--:-- --</span>
+    <span data-codi="clock" class={`live-clock-display font-mono tabular-nums ${className}`}>--:--:-- --</span>
   ) : (
     <div
+      data-codi="clock"
       class={`items-center gap-2.5 rounded-full text-neutral-300 font-mono text-xs shadow-sm ${className}`}
     >
       {/* Pulsing dot */}
