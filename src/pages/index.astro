@@ -91,9 +91,29 @@ const blogPage = SectionPageSchema.parse(blogPageJson);
 const posts = PostsSchema.parse(postsJson);
 const homePosts = posts.slice(0, 3); // home: the 3 most recent
 
+const structuredData = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebSite",
+      "name": "CODE ATD",
+      "alternateName": ["CODEATD", "Adolfo Torres"],
+      "url": Astro.site?.toString() ?? "https://codeatd.dev/",
+    },
+    {
+      "@type": "Person",
+      "name": "Adolfo Torres",
+      "alternateName": "CODE ATD",
+      "jobTitle": "Desarrollador Full Stack",
+      "url": Astro.site?.toString() ?? "https://codeatd.dev/",
+      "sameAs": options.social_links.map((link) => link.url),
+    },
+  ],
+};
 ---
 
-<Layout title="Inicio">
+<Layout>
+  <script type="application/ld+json" set:html={JSON.stringify(structuredData)} />
   <Hero
     slot="before-main-content"
     bgImage={bg.src}

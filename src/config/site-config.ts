@@ -2,9 +2,9 @@
 export const siteConfig = {
   name: 'CODE ATD',
   brandName: 'CODEATD',
-  title: 'CODE ATD | Desarrollador Full Stack | Portafolio y Blog',
-  description: 'Portafolio personal y blog de desarrollo.',
-  author: 'CODE ATD',
+  title: 'CODE ATD | Adolfo Torres — Desarrollador Full Stack',
+  description: 'Ingeniero en Sistemas y Desarrollador Full Stack. Creo sitios web, tiendas online y apps a medida con Astro, React, Vue y WordPress headless.',
+  author: 'Adolfo Torres (CODE ATD)',
   url: 'https://codeatd.dev',
   ogImage: '/og-image.jpg',
   timeZone: 'America/Caracas', // IANA TimeZone para Intl.DateTimeFormat
