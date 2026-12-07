@@ -196,13 +196,36 @@ export function initCodiBrain(root: HTMLElement, hooks: BrainHooks) {
   });
 
   // Passive hover over LogoMarquee items marked with data-codi="..."
+  // Brief intent delay avoids flicker on fast mouse sweeps, while switching logos reacts immediately.
+  let hoverTimer: number | undefined;
+  const hoverKeyAt: Record<string, number> = {};
+
   document.addEventListener("mouseover", (event) => {
     if (muted || hooks.isOpen()) return;
     const el = (event.target as Element | null)?.closest<HTMLElement>("[data-codi]");
     if (!el) return;
+    const prev = (event.relatedTarget as Element | null)?.closest<HTMLElement>("[data-codi]");
+    if (prev === el) return;
+
     const key = el.dataset.codi ?? "";
     const line = CODI_MESSAGES.hover[key];
-    if (line && ready("hover")) say(line, 2);
+    if (!line) return;
+
+    window.clearTimeout(hoverTimer);
+    hoverTimer = window.setTimeout(() => {
+      if (muted || hooks.isOpen()) return;
+      const now = Date.now();
+      if (hoverKeyAt[key] && now - hoverKeyAt[key] < CODI_CONFIG.cooldowns.hoverSameKey) return;
+      hoverKeyAt[key] = now;
+      say(line, 2);
+    }, CODI_CONFIG.hoverIntentMs);
+  });
+
+  document.addEventListener("mouseout", (event) => {
+    const el = (event.target as Element | null)?.closest<HTMLElement>("[data-codi]");
+    if (!el) return;
+    const next = (event.relatedTarget as Element | null)?.closest<HTMLElement>("[data-codi]");
+    if (next !== el) window.clearTimeout(hoverTimer);
   });
 
   // Easter eggs: type "codi" or Konami code (ignored when typing inside inputs/textareas)

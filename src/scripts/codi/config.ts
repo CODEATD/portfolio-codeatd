@@ -34,8 +34,9 @@ export const CODI_CONFIG = {
   greetDelayMs: 2_200, // delay after idle before the once-per-session greeting
 
   // Cooldowns per event (ms) so Codi never spams
+  hoverIntentMs: 140, // brief rest on a logo before commenting (avoids flicker on fast sweeps)
   cooldowns: {
-    hover: 8_000,
+    hoverSameKey: 6_000, // wait before repeating the exact same logo
     copy: 14_000,
     bottom: 45_000,
     returnTab: 30_000,

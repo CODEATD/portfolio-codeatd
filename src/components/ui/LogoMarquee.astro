@@ -47,7 +47,7 @@ const copies = [0, 1];
     style={`--marquee-duration: ${duration}s`}
   >
     <div
-      class="flex w-max animate-marquee group-hover/track:[animation-play-state:paused] motion-reduce:animate-none"
+      class="flex w-max animate-marquee has-[li:hover]:[animation-play-state:paused] motion-reduce:animate-none"
     >
       {
         copies.map((copy) => (
