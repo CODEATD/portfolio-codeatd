@@ -260,10 +260,10 @@ export function initCodiBrain(root: HTMLElement, hooks: BrainHooks) {
     scheduleThought();
   };
 
-  if ("requestIdleCallback" in window) {
-    (window as Window & { requestIdleCallback: (cb: () => void) => void }).requestIdleCallback(startBrain);
+  if (typeof window.requestIdleCallback === "function") {
+    window.requestIdleCallback(startBrain);
   } else {
-    window.setTimeout(startBrain, 1200);
+    globalThis.setTimeout(startBrain, 1200);
   }
 
   return {
