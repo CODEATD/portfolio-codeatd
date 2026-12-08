@@ -35,6 +35,8 @@ export const ui = {
     "projectsPage.viewGrid": "Ver como cuadrícula",
     "showreel.play": "Reproducir video",
     "showreel.pause": "Pausar video",
+    "testimonials.more": "Leer más",
+    "testimonials.less": "Ver menos",
     "blog.more": "Ver todas las entradas",
     "blog.readPost": "Leer entrada",
     "blog.minRead": "min de lectura",

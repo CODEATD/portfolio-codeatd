@@ -1,6 +1,9 @@
 ---
 import { Picture } from "astro:assets";
 import type { Testimonial } from "@/types";
+import { getLangFromUrl, useTranslations } from "@/i18n/utils";
+
+const t = useTranslations(getLangFromUrl(Astro.url));
 
 interface Props {
   index?: string;
@@ -37,25 +40,47 @@ const duration = cards.length * 7;
     ({index}) {label}
   </h2>
 
-  <!-- Marquee: CSS only. It pauses on hover with no jump, like the logo one -->
+  <!-- Marquee: CSS only. Pauses on hover, keyboard focus, or while a card is expanded -->
   <div
     class="testimonials-anim-item mt-10 ml-[calc(50%-50vw)] w-screen overflow-hidden sm:mt-12 motion-reduce:overflow-x-auto"
     style={`--marquee-duration: ${duration}s`}
   >
     <div
-      class="flex w-max animate-marquee hover:[animation-play-state:paused] focus-within:[animation-play-state:paused] motion-reduce:animate-none"
+      class="flex w-max animate-marquee hover:[animation-play-state:paused] focus-within:[animation-play-state:paused] has-[[data-expanded='true']]:[animation-play-state:paused] motion-reduce:animate-none"
     >
       {
         copies.map((copy) => (
-          <ul class="flex shrink-0" aria-hidden={copy > 0 ? "true" : undefined}>
+          <ul class="flex items-start shrink-0" aria-hidden={copy > 0 ? "true" : undefined}>
             {cards.map(({ name, quote, role, company, avatar }) => (
               <li class="w-[85vw] shrink-0 pr-6 sm:w-108">
-                <figure class="flex h-full flex-col justify-between gap-8 rounded-3xl bg-neutral-50/30 p-8 sm:p-10 dark:bg-black-400">
-                  <blockquote class="text-lg leading-relaxed text-pretty text-neutral-300 sm:text-xl dark:text-neutral-50">
-                    <p>{quote}</p>
-                  </blockquote>
+                <figure
+                  data-testimonial-card
+                  data-expanded="false"
+                  class="flex h-84 flex-col justify-between gap-6 rounded-3xl bg-neutral-50/30 p-8 sm:h-88 sm:p-10 dark:bg-black-400"
+                >
+                  <div class="flex min-h-0 flex-1 flex-col items-start gap-2.5">
+                    <blockquote
+                      data-testimonial-body
+                      class="testimonial-body min-h-0 w-full flex-1 overflow-hidden text-lg leading-relaxed text-pretty text-neutral-300 sm:text-xl dark:text-neutral-50"
+                    >
+                      <p data-testimonial-quote class="line-clamp-5">{quote}</p>
+                    </blockquote>
 
-                  <figcaption class="flex items-center gap-4">
+                    <button
+                      type="button"
+                      data-testimonial-toggle
+                      data-label-more={t("testimonials.more")}
+                      data-label-less={t("testimonials.less")}
+                      aria-expanded="false"
+                      tabindex={copy > 0 ? -1 : undefined}
+                      hidden
+                      class="shrink-0 cursor-pointer text-xs font-semibold uppercase tracking-[0.14em] text-neutral-500 underline decoration-primary-500 underline-offset-4 transition-colors hover:text-primary-600 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-500 dark:text-primary-500 dark:hover:text-primary-400"
+                    >
+                      {t("testimonials.more")}
+                    </button>
+                  </div>
+
+                  <figcaption class="flex shrink-0 items-center gap-4">
                     {avatar ? (
                       <Picture
                         src={avatar.url}
@@ -91,6 +116,29 @@ const duration = cards.length * 7;
   </div>
 </section>
 
+<style>
+  [data-testimonial-card][data-expanded="true"] .testimonial-body {
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding-right: 0.5rem;
+    scrollbar-width: thin;
+    scrollbar-color: var(--color-primary-500) transparent;
+  }
+
+  [data-testimonial-card][data-expanded="true"] .testimonial-body::-webkit-scrollbar {
+    width: 4px;
+  }
+
+  [data-testimonial-card][data-expanded="true"] .testimonial-body::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  [data-testimonial-card][data-expanded="true"] .testimonial-body::-webkit-scrollbar-thumb {
+    background-color: var(--color-primary-500);
+    border-radius: 9999px;
+  }
+</style>
+
 <script>
   import { gsap } from "gsap";
   import { ScrollTrigger } from "gsap/ScrollTrigger";
@@ -98,11 +146,67 @@ const duration = cards.length * 7;
   gsap.registerPlugin(ScrollTrigger);
 
   let testimonialsTween: gsap.core.Tween | null = null;
+  let resizeTimer: number | undefined;
+  let onResizeRef: (() => void) | null = null;
+
+  function setExpanded(card: HTMLElement, expanded: boolean) {
+    const body = card.querySelector<HTMLElement>("[data-testimonial-body]");
+    const quote = card.querySelector<HTMLElement>("[data-testimonial-quote]");
+    const btn = card.querySelector<HTMLButtonElement>("[data-testimonial-toggle]");
+    if (!body || !quote || !btn) return;
+
+    card.dataset.expanded = String(expanded);
+    quote.classList.toggle("line-clamp-5", !expanded);
+    btn.setAttribute("aria-expanded", String(expanded));
+    btn.textContent = expanded ? (btn.dataset.labelLess ?? "Ver menos") : (btn.dataset.labelMore ?? "Leer más");
+    if (!expanded) body.scrollTop = 0;
+  }
+
+  function updateOverflowButtons(section: HTMLElement) {
+    section.querySelectorAll<HTMLElement>("[data-testimonial-card]").forEach((card) => {
+      const quote = card.querySelector<HTMLElement>("[data-testimonial-quote]");
+      const btn = card.querySelector<HTMLButtonElement>("[data-testimonial-toggle]");
+      if (!quote || !btn) return;
+      if (card.dataset.expanded === "true") {
+        btn.hidden = false;
+        return;
+      }
+      btn.hidden = quote.scrollHeight <= quote.clientHeight + 2;
+    });
+  }
 
   function initTestimonials() {
     const section = document.querySelector<HTMLElement>("#testimonials");
     if (!section) return;
     destroyTestimonials();
+
+    // Toggle expand/collapse with inner scroll (only one expanded card at a time)
+    section.querySelectorAll<HTMLElement>("[data-testimonial-card]").forEach((card) => {
+      const btn = card.querySelector<HTMLButtonElement>("[data-testimonial-toggle]");
+      if (!btn || btn.dataset.ready) return;
+      btn.dataset.ready = "true";
+      btn.addEventListener("click", () => {
+        const next = card.dataset.expanded !== "true";
+        if (next) {
+          section
+            .querySelectorAll<HTMLElement>('[data-testimonial-card][data-expanded="true"]')
+            .forEach((other) => {
+              if (other !== card) setExpanded(other, false);
+            });
+        }
+        setExpanded(card, next);
+      });
+    });
+
+    const syncButtons = () => updateOverflowButtons(section);
+    syncButtons();
+    document.fonts?.ready.then(syncButtons);
+
+    onResizeRef = () => {
+      window.clearTimeout(resizeTimer);
+      resizeTimer = window.setTimeout(syncButtons, 150);
+    };
+    window.addEventListener("resize", onResizeRef, { passive: true });
 
     // Accessibility: no entrance animation if the user prefers reduced motion
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
@@ -125,6 +229,11 @@ const duration = cards.length * 7;
     testimonialsTween?.scrollTrigger?.kill();
     testimonialsTween?.kill();
     testimonialsTween = null;
+    if (onResizeRef) {
+      window.removeEventListener("resize", onResizeRef);
+      onResizeRef = null;
+    }
+    window.clearTimeout(resizeTimer);
   }
 
   // ClientRouter: page-load also runs on the first load
