@@ -1,12 +1,12 @@
-<!-- Decodes [data-scramble] section indices/labels synced with section reveal (top 75%) -->
+<!-- Decodes [data-scramble] section indices/labels once when entering the viewport -->
 <script>
   import { gsap } from "gsap";
-  import { ScrollTrigger } from "gsap/ScrollTrigger";
   import { ScrambleTextPlugin } from "gsap/ScrambleTextPlugin";
 
-  gsap.registerPlugin(ScrollTrigger, ScrambleTextPlugin);
+  gsap.registerPlugin(ScrambleTextPlugin);
 
-  let triggers: ScrollTrigger[] = [];
+  let observer: IntersectionObserver | null = null;
+  let rafId = 0;
   let tweens: gsap.core.Tween[] = [];
 
   function initScramble() {
@@ -14,43 +14,62 @@
 
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
-    document.querySelectorAll<HTMLElement>("[data-scramble]").forEach((el) => {
+    const targets = Array.from(document.querySelectorAll<HTMLElement>("[data-scramble]"));
+    if (targets.length === 0) return;
+
+    targets.forEach((el) => {
       const original = el.dataset.scrambleText ?? el.textContent?.trim() ?? "";
-      if (!original) return;
-      el.dataset.scrambleText = original;
+      if (original) el.dataset.scrambleText = original;
+    });
 
-      // Sync with each section's entrance ScrollTrigger (start: "top 75%") so decoding
-      // happens while the heading is actually visible, not while still at opacity: 0
-      const section = el.closest("section") ?? el;
+    rafId = window.requestAnimationFrame(() => {
+      observer = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            if (!entry.isIntersecting) return;
+            const el = entry.target as HTMLElement;
+            observer?.unobserve(el);
 
-      const trigger = ScrollTrigger.create({
-        trigger: section,
-        start: "top 75%",
-        once: true,
-        onEnter: () => {
-          const tween = gsap.to(el, {
-            delay: 0.15,
-            duration: 1.15,
-            scrambleText: {
-              text: original,
-              chars: "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ/{}",
-              revealDelay: 0.18,
-              speed: 0.35,
-            },
-            ease: "none",
+            const original = el.dataset.scrambleText;
+            if (!original) return;
+
+            const tween = gsap.to(el, {
+              delay: 0.12,
+              duration: 1.05,
+              scrambleText: {
+                text: original,
+                chars: "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ/{}",
+                revealDelay: 0.22,
+                speed: 0.6,
+                tweenLength: false,
+              },
+              ease: "none",
+            });
+            tweens.push(tween);
           });
-          tweens.push(tween);
         },
+        { threshold: 0.2, rootMargin: "0px 0px -12% 0px" },
+      );
+
+      targets.forEach((el) => {
+        if (el.dataset.scrambleText) observer?.observe(el);
       });
-      triggers.push(trigger);
     });
   }
 
   function destroyScramble() {
+    if (rafId) {
+      window.cancelAnimationFrame(rafId);
+      rafId = 0;
+    }
+    observer?.disconnect();
+    observer = null;
     tweens.forEach((tween) => tween.kill());
     tweens = [];
-    triggers.forEach((trigger) => trigger.kill());
-    triggers = [];
+
+    document.querySelectorAll<HTMLElement>("[data-scramble]").forEach((el) => {
+      if (el.dataset.scrambleText) el.textContent = el.dataset.scrambleText;
+    });
   }
 
   document.addEventListener("astro:page-load", initScramble);

@@ -6,7 +6,6 @@ import Footer from "@/components/footer/Footer.astro";
 import MagneticButtons from "@/components/ui/MagneticButtons.astro";
 import NavigationProgress from "@/components/ui/NavigationProgress.astro";
 import ScrambleText from "@/components/ui/ScrambleText.astro";
-import ContextCursor from "@/components/ui/ContextCursor.astro";
 import CodiDock from "@/components/codi/CodiDock.astro";
 import { getOptions } from "@/helpers";
 import { OptionsSchema } from "@/types";
@@ -109,6 +108,5 @@ const options = OptionsSchema.parse(await getOptions());
     <CodiDock options={options} />
     <MagneticButtons />
     <ScrambleText />
-    <ContextCursor />
   </body>
 </html>
