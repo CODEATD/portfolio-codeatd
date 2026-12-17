@@ -1,4 +1,4 @@
-<!-- Decodes [data-scramble] section indices/labels once when entering the viewport -->
+<!-- Decodes [data-scramble] section indices/labels synced with section reveal (top 75%) -->
 <script>
   import { gsap } from "gsap";
   import { ScrollTrigger } from "gsap/ScrollTrigger";
@@ -19,18 +19,23 @@
       if (!original) return;
       el.dataset.scrambleText = original;
 
+      // Sync with each section's entrance ScrollTrigger (start: "top 75%") so decoding
+      // happens while the heading is actually visible, not while still at opacity: 0
+      const section = el.closest("section") ?? el;
+
       const trigger = ScrollTrigger.create({
-        trigger: el,
-        start: "top 88%",
+        trigger: section,
+        start: "top 75%",
         once: true,
         onEnter: () => {
           const tween = gsap.to(el, {
-            duration: 0.85,
+            delay: 0.15,
+            duration: 1.15,
             scrambleText: {
               text: original,
-              chars: "0123456789/{}[]_",
-              revealDelay: 0.1,
-              speed: 0.45,
+              chars: "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ/{}",
+              revealDelay: 0.18,
+              speed: 0.35,
             },
             ease: "none",
           });

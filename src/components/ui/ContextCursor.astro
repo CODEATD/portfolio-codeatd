@@ -1,53 +1,67 @@
-<!-- Floating contextual pill over [data-cursor-label] targets (desktop pointer: fine only) -->
+<!-- Circular glassmorphic contextual cursor over [data-cursor-label] targets (desktop pointer: fine only) -->
 <div
   data-context-cursor
   aria-hidden="true"
   transition:persist="context-cursor"
-  class="pointer-events-none fixed top-0 left-0 z-50 hidden -translate-x-1/2 -translate-y-1/2 rounded-full border border-neutral-500/15 bg-neutral-500/95 px-3.5 py-1.5 font-heading text-xs font-semibold tracking-wide text-white opacity-0 shadow-lg backdrop-blur-sm dark:border-primary-500/30 dark:bg-primary-500 dark:text-neutral-500"
+  class="context-cursor pointer-events-none fixed top-0 left-0 z-50 hidden size-21 -translate-x-1/2 -translate-y-1/2 flex-col items-center justify-center gap-0.5 rounded-full border border-white/35 bg-neutral-500/45 px-2 text-center text-white opacity-0 shadow-xl backdrop-blur-md dark:border-primary-500/45 dark:bg-surface-dark/55"
 >
-  <span data-context-cursor-text></span>
+  <i class="ri-arrow-right-up-line text-base leading-none text-primary-500" aria-hidden="true"></i>
+  <span
+    data-context-cursor-text
+    class="font-heading text-[10px] font-semibold uppercase leading-tight tracking-[0.12em]"
+  ></span>
 </div>
+
+<style is:global>
+  @media (pointer: fine) and (prefers-reduced-motion: no-preference) {
+    [data-cursor-label] {
+      cursor: none;
+    }
+  }
+</style>
 
 <script>
   import { gsap } from "gsap";
 
   function initContextCursor() {
-    const pill = document.querySelector<HTMLElement>("[data-context-cursor]");
-    const labelEl = pill?.querySelector<HTMLElement>("[data-context-cursor-text]");
-    if (!pill || !labelEl || pill.dataset.ready === "true") return;
-    pill.dataset.ready = "true";
+    const orb = document.querySelector<HTMLElement>("[data-context-cursor]");
+    const labelEl = orb?.querySelector<HTMLElement>("[data-context-cursor-text]");
+    if (!orb || !labelEl || orb.dataset.ready === "true") return;
+    orb.dataset.ready = "true";
 
     const finePointer = window.matchMedia("(pointer: fine)").matches;
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     if (!finePointer || reduced) return;
 
-    pill.classList.remove("hidden");
-    gsap.set(pill, { autoAlpha: 0, scale: 0.85, x: -100, y: -100 });
+    orb.classList.remove("hidden");
+    orb.classList.add("flex");
+    gsap.set(orb, { autoAlpha: 0, scale: 0.6, x: -100, y: -100 });
 
-    const moveX = gsap.quickTo(pill, "x", { duration: 0.22, ease: "power3.out" });
-    const moveY = gsap.quickTo(pill, "y", { duration: 0.22, ease: "power3.out" });
+    const moveX = gsap.quickTo(orb, "x", { duration: 0.18, ease: "power3.out" });
+    const moveY = gsap.quickTo(orb, "y", { duration: 0.18, ease: "power3.out" });
 
     let active = false;
 
     const show = (text: string, x: number, y: number) => {
-      labelEl.textContent = text;
+      // Strip trailing arrow if present since the glass orb renders its own golden icon
+      labelEl.textContent = text.replace(/\s*↗\s*$/, "");
       if (!active) {
         active = true;
-        gsap.set(pill, { x: x + 16, y: y + 18 });
-        gsap.to(pill, { autoAlpha: 1, scale: 1, duration: 0.2, ease: "power2.out", overwrite: "auto" });
+        gsap.set(orb, { x, y });
+        gsap.to(orb, { autoAlpha: 1, scale: 1, duration: 0.22, ease: "back.out(1.6)", overwrite: "auto" });
       }
     };
 
     const hide = () => {
       if (!active) return;
       active = false;
-      gsap.to(pill, { autoAlpha: 0, scale: 0.85, duration: 0.16, ease: "power2.in", overwrite: "auto" });
+      gsap.to(orb, { autoAlpha: 0, scale: 0.6, duration: 0.16, ease: "power2.in", overwrite: "auto" });
     };
 
     document.addEventListener("pointermove", (event) => {
       if (!active) return;
-      moveX(event.clientX + 16);
-      moveY(event.clientY + 18);
+      moveX(event.clientX);
+      moveY(event.clientY);
     }, { passive: true });
 
     document.addEventListener("mouseover", (event) => {
