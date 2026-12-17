@@ -18,6 +18,7 @@ export default defineConfig({
         "gsap",
         "gsap/ScrollTrigger",
         "gsap/SplitText",
+        "gsap/ScrambleTextPlugin",
         "swiper",
         "swiper/modules",
         "notyf",

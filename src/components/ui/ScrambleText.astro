@@ -1,0 +1,77 @@
+<!-- Decodes [data-scramble] section indices/labels once when entering the viewport -->
+<script>
+  import { gsap } from "gsap";
+  import { ScrambleTextPlugin } from "gsap/ScrambleTextPlugin";
+
+  gsap.registerPlugin(ScrambleTextPlugin);
+
+  let observer: IntersectionObserver | null = null;
+  let rafId = 0;
+  let tweens: gsap.core.Tween[] = [];
+
+  function initScramble() {
+    destroyScramble();
+
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+    const targets = Array.from(document.querySelectorAll<HTMLElement>("[data-scramble]"));
+    if (targets.length === 0) return;
+
+    targets.forEach((el) => {
+      const original = el.dataset.scrambleText ?? el.textContent?.trim() ?? "";
+      if (original) el.dataset.scrambleText = original;
+    });
+
+    rafId = window.requestAnimationFrame(() => {
+      observer = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            if (!entry.isIntersecting) return;
+            const el = entry.target as HTMLElement;
+            observer?.unobserve(el);
+
+            const original = el.dataset.scrambleText;
+            if (!original) return;
+
+            const tween = gsap.to(el, {
+              delay: 0.12,
+              duration: 1.05,
+              scrambleText: {
+                text: original,
+                chars: "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ/{}",
+                revealDelay: 0.22,
+                speed: 0.6,
+                tweenLength: false,
+              },
+              ease: "none",
+            });
+            tweens.push(tween);
+          });
+        },
+        { threshold: 0.2, rootMargin: "0px 0px -12% 0px" },
+      );
+
+      targets.forEach((el) => {
+        if (el.dataset.scrambleText) observer?.observe(el);
+      });
+    });
+  }
+
+  function destroyScramble() {
+    if (rafId) {
+      window.cancelAnimationFrame(rafId);
+      rafId = 0;
+    }
+    observer?.disconnect();
+    observer = null;
+    tweens.forEach((tween) => tween.kill());
+    tweens = [];
+
+    document.querySelectorAll<HTMLElement>("[data-scramble]").forEach((el) => {
+      if (el.dataset.scrambleText) el.textContent = el.dataset.scrambleText;
+    });
+  }
+
+  document.addEventListener("astro:page-load", initScramble);
+  document.addEventListener("astro:before-swap", destroyScramble);
+</script>
