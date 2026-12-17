@@ -13,6 +13,14 @@ const { project, headingLevel: Heading = "h3", layout = "home" } = Astro.props;
 const gallery = layout === "gallery";
 const { slug, title, category, description, liveUrl, repoUrl, figmaUrl, image, technologies } = project;
 const t = useTranslations(getLangFromUrl(Astro.url));
+const primaryHref = liveUrl || figmaUrl || repoUrl;
+const primaryLabel = liveUrl
+  ? t("projects.live")
+  : figmaUrl
+    ? t("projects.figma")
+    : repoUrl
+      ? t("projects.code")
+      : "";
 ---
 
 <article
@@ -29,15 +37,38 @@ const t = useTranslations(getLangFromUrl(Astro.url));
     class:list={["project-card-media overflow-hidden rounded-2xl", !gallery && "lg:col-span-5"]}
     transition:name={`project-image-${slug}`}
   >
-    <Picture
-      src={image.large.url}
-      alt={`${t("projects.preview")} ${title}`}
-      width={image.large.width}
-      height={image.large.height}
-      formats={["avif", "webp"]}
-      fallbackFormat="jpg"
-      class="aspect-4/3 w-full object-cover transition-transform duration-500 group-hover/card:scale-[1.03] motion-reduce:transition-none"
-    />
+    {
+      primaryHref ? (
+        <a
+          href={primaryHref}
+          target="_blank"
+          rel="noopener noreferrer"
+          data-cursor-label={`${primaryLabel} ↗`}
+          aria-label={`${primaryLabel}: ${title} ${t("a11y.newTab")}`}
+          class="block focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-500"
+        >
+          <Picture
+            src={image.large.url}
+            alt={`${t("projects.preview")} ${title}`}
+            width={image.large.width}
+            height={image.large.height}
+            formats={["avif", "webp"]}
+            fallbackFormat="jpg"
+            class="aspect-4/3 w-full object-cover transition-transform duration-500 group-hover/card:scale-[1.03] motion-reduce:transition-none"
+          />
+        </a>
+      ) : (
+        <Picture
+          src={image.large.url}
+          alt={`${t("projects.preview")} ${title}`}
+          width={image.large.width}
+          height={image.large.height}
+          formats={["avif", "webp"]}
+          fallbackFormat="jpg"
+          class="aspect-4/3 w-full object-cover transition-transform duration-500 group-hover/card:scale-[1.03] motion-reduce:transition-none"
+        />
+      )
+    }
   </div>
 
   <!-- Category, title, description, technologies, actions -->

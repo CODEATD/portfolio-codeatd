@@ -159,11 +159,38 @@ const options = providedOptions ?? OptionsSchema.parse(await getOptions());
       &copy; {`${currentYear} ${siteConfig.brandName}`}. {t("footer.rights")}
     </p>
 
-    <!-- Live Clock -->
-    <LiveClock
-      location={options.contact_location}
-      class="hidden md:inline-flex order-2"
-    />
+    <!-- Live Clock + Reactive Audio Equalizer (synced with Codi) -->
+    <div class="hidden md:inline-flex items-center gap-3 order-2">
+      <LiveClock
+        location={options.contact_location}
+        class="inline-flex"
+      />
+      {
+        options.ambient_music && (
+          <>
+            <span class="text-neutral-400" aria-hidden="true">|</span>
+            <button
+              type="button"
+              data-footer-audio
+              data-playing="false"
+              data-label-on={t("floating.musicOn")}
+              data-label-off={t("floating.musicOff")}
+              aria-pressed="false"
+              aria-label={t("floating.musicOn")}
+              class="footer-audio inline-flex cursor-pointer items-center gap-2 rounded-md px-1.5 py-0.5 font-mono text-xs text-text-muted transition-colors hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-500"
+            >
+              <span class="footer-eq" aria-hidden="true">
+                <span />
+                <span />
+                <span />
+                <span />
+              </span>
+              <span>Lo-Fi</span>
+            </button>
+          </>
+        )
+      }
+    </div>
 
     <!-- Créditos de desarrollo -->
     <p class="order-2 md:order-3 text-left md:text-right">
@@ -173,3 +200,99 @@ const options = providedOptions ?? OptionsSchema.parse(await getOptions());
     </p>
   </div>
 </footer>
+
+<style>
+  .footer-eq {
+    display: inline-flex;
+    align-items: flex-end;
+    gap: 2px;
+    height: 11px;
+    width: 14px;
+  }
+
+  .footer-eq span {
+    display: block;
+    width: 2px;
+    border-radius: 9999px;
+    background: currentColor;
+    transition: height 0.25s ease, background-color 0.25s ease;
+  }
+
+  .footer-eq span:nth-child(1) { height: 4px; }
+  .footer-eq span:nth-child(2) { height: 7px; }
+  .footer-eq span:nth-child(3) { height: 5px; }
+  .footer-eq span:nth-child(4) { height: 3px; }
+
+  .footer-audio[data-playing="true"] {
+    color: var(--color-primary-500);
+  }
+
+  .footer-audio[data-playing="true"] .footer-eq span {
+    background: var(--color-primary-500);
+    animation: footer-eq-bounce 0.85s ease-in-out infinite alternate;
+  }
+
+  .footer-audio[data-playing="true"] .footer-eq span:nth-child(1) {
+    animation-duration: 0.72s;
+    animation-delay: -0.1s;
+  }
+  .footer-audio[data-playing="true"] .footer-eq span:nth-child(2) {
+    animation-duration: 0.56s;
+    animation-delay: -0.35s;
+  }
+  .footer-audio[data-playing="true"] .footer-eq span:nth-child(3) {
+    animation-duration: 0.84s;
+    animation-delay: -0.2s;
+  }
+  .footer-audio[data-playing="true"] .footer-eq span:nth-child(4) {
+    animation-duration: 0.64s;
+    animation-delay: -0.45s;
+  }
+
+  @keyframes footer-eq-bounce {
+    0% { height: 3px; }
+    50% { height: 11px; }
+    100% { height: 5px; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .footer-audio[data-playing="true"] .footer-eq span {
+      animation: none;
+    }
+  }
+</style>
+
+<script>
+  let stateListener: ((event: Event) => void) | null = null;
+
+  function initFooterAudio() {
+    const btn = document.querySelector<HTMLButtonElement>("[data-footer-audio]");
+    if (!btn) return;
+
+    const applyState = (playing: boolean) => {
+      btn.dataset.playing = String(playing);
+      btn.setAttribute("aria-pressed", String(playing));
+      const label = playing ? btn.dataset.labelOff : btn.dataset.labelOn;
+      if (label) btn.setAttribute("aria-label", label);
+    };
+
+    if (!btn.dataset.ready) {
+      btn.dataset.ready = "true";
+      btn.addEventListener("click", () => {
+        document.dispatchEvent(new CustomEvent("codi:audio-toggle"));
+      });
+    }
+
+    if (stateListener) document.removeEventListener("codi:audio-state", stateListener);
+    stateListener = (event: Event) => {
+      const playing = Boolean((event as CustomEvent<{ playing?: boolean }>).detail?.playing);
+      applyState(playing);
+    };
+    document.addEventListener("codi:audio-state", stateListener);
+
+    // Sync immediately with Codi's persisted audio state after navigation
+    document.dispatchEvent(new CustomEvent("codi:audio-sync"));
+  }
+
+  document.addEventListener("astro:page-load", initFooterAudio);
+</script>

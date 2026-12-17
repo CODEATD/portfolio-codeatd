@@ -1,0 +1,53 @@
+<!-- Decodes [data-scramble] section indices/labels once when entering the viewport -->
+<script>
+  import { gsap } from "gsap";
+  import { ScrollTrigger } from "gsap/ScrollTrigger";
+  import { ScrambleTextPlugin } from "gsap/ScrambleTextPlugin";
+
+  gsap.registerPlugin(ScrollTrigger, ScrambleTextPlugin);
+
+  let triggers: ScrollTrigger[] = [];
+  let tweens: gsap.core.Tween[] = [];
+
+  function initScramble() {
+    destroyScramble();
+
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+    document.querySelectorAll<HTMLElement>("[data-scramble]").forEach((el) => {
+      const original = el.dataset.scrambleText ?? el.textContent?.trim() ?? "";
+      if (!original) return;
+      el.dataset.scrambleText = original;
+
+      const trigger = ScrollTrigger.create({
+        trigger: el,
+        start: "top 88%",
+        once: true,
+        onEnter: () => {
+          const tween = gsap.to(el, {
+            duration: 0.85,
+            scrambleText: {
+              text: original,
+              chars: "0123456789/{}[]_",
+              revealDelay: 0.1,
+              speed: 0.45,
+            },
+            ease: "none",
+          });
+          tweens.push(tween);
+        },
+      });
+      triggers.push(trigger);
+    });
+  }
+
+  function destroyScramble() {
+    tweens.forEach((tween) => tween.kill());
+    tweens = [];
+    triggers.forEach((trigger) => trigger.kill());
+    triggers = [];
+  }
+
+  document.addEventListener("astro:page-load", initScramble);
+  document.addEventListener("astro:before-swap", destroyScramble);
+</script>

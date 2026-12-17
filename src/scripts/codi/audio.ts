@@ -56,6 +56,10 @@ export function initCodiAudio(
     }
   }
 
+  function emitState() {
+    document.dispatchEvent(new CustomEvent("codi:audio-state", { detail: { playing } }));
+  }
+
   function updateUI(active: boolean) {
     root.dataset.playing = String(active);
     button!.setAttribute("aria-pressed", String(active));
@@ -63,6 +67,7 @@ export function initCodiAudio(
     button!.setAttribute("aria-label", label);
     setWaveActive(active);
     onStateChange?.(active);
+    emitState();
   }
 
   function ensureAudio() {
@@ -95,7 +100,7 @@ export function initCodiAudio(
     });
   }
 
-  button.addEventListener("click", async () => {
+  async function toggleAudio() {
     playing = !playing;
     pausedByTab = false;
     updateUI(playing);
@@ -106,7 +111,12 @@ export function initCodiAudio(
       playing = false;
       updateUI(false);
     }
-  });
+  }
+
+  button.addEventListener("click", toggleAudio);
+  document.addEventListener("codi:audio-toggle", toggleAudio);
+  document.addEventListener("codi:audio-sync", emitState);
+  emitState();
 
   document.addEventListener("visibilitychange", () => {
     if (document.hidden && playing) {
