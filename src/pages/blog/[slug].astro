@@ -6,9 +6,11 @@ import PostMeta from "@/components/blog/PostMeta.astro";
 import CodeCopy from "@/components/blog/CodeCopy.astro";
 import ShareLinks from "@/components/blog/ShareLinks.astro";
 import PostReveal from "@/components/blog/PostReveal.astro";
+import TableOfContents from "@/components/blog/TableOfContents.astro";
 import { siteConfig } from "@/config/site-config";
 import { getPostType, toPlainText } from "@/helpers";
 import { highlightCode } from "@/helpers/code";
+import { withHeadingIds } from "@/helpers/toc";
 import { PostSchema } from "@/types";
 import { getLangFromUrl, useTranslations } from "@/i18n/utils";
 
@@ -29,13 +31,13 @@ if (!post.success) return Astro.redirect("/404");
 
 const { title, date, excerpt, content, image, categories, readingTime } = post.data;
 
-const html = await highlightCode(content); // code blocks → colors + header + copy (B11)
+const { html, headings } = withHeadingIds(await highlightCode(content)); // code blocks + TOC heading IDs
 const plainTitle = toPlainText(title);
 const url = `${siteConfig.url}/blog/${slug}`;
 ---
 
 <Layout title={plainTitle} description={excerpt} image={image?.large.url}>
-  <article class="mx-auto max-w-3xl pt-12 pb-20 sm:pt-16 sm:pb-28 lg:pb-30" data-post-reveal>
+  <article class="mx-auto max-w-3xl pr-4 pt-12 pb-20 sm:pr-0 sm:pt-16 sm:pb-28 lg:pb-30" data-post-reveal>
     <Breadcrumb
       items={[{ name: t("breadcrumb.home"), href: "/" }, { name: "Blog", href: "/blog" }, { name: title }]}
     />
@@ -87,6 +89,7 @@ const url = `${siteConfig.url}/blog/${slug}`;
       class="post-anim-item rich-text mt-12 text-base leading-relaxed text-pretty text-neutral-400 sm:text-lg dark:text-neutral-50"
       set:html={html}
     />
+    <TableOfContents headings={headings} />
     <CodeCopy />
     <PostReveal />
 

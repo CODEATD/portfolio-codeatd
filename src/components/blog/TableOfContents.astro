@@ -1,0 +1,216 @@
+---
+import type { TocHeading } from "@/helpers/toc";
+import { getLangFromUrl, useTranslations } from "@/i18n/utils";
+
+interface Props {
+  headings: TocHeading[];
+}
+
+const { headings } = Astro.props;
+const t = useTranslations(getLangFromUrl(Astro.url));
+---
+
+{
+  headings.length >= 3 && (
+    <>
+      <!-- Subtle backdrop on touch / mobile screens when the floating popover is open -->
+      <div
+        data-toc-backdrop
+        aria-hidden="true"
+        class="pointer-events-none fixed inset-0 z-30 bg-black/40 opacity-0 invisible transition-[opacity,visibility] duration-200 data-[open]:pointer-events-auto data-[open]:visible data-[open]:opacity-100 motion-reduce:transition-none lg:hidden"
+      />
+
+      <!-- Unified Notion-style floating TOC (right edge, safely below Header z-40 and above Codi bottom-right) -->
+      <aside
+        data-toc-rail
+        aria-label={t("blog.toc")}
+        class="group/toc fixed right-1 top-1/2 z-[35] -translate-y-1/2 md:right-4"
+      >
+        <!-- Resting state: minimalist horizontal tick minimap -->
+        <button
+          type="button"
+          data-toc-ticks
+          aria-expanded="false"
+          aria-controls="blog-toc-popover"
+          aria-label={t("blog.tocOpen")}
+          class="group/ticks flex cursor-pointer flex-col items-end gap-[7px] bg-transparent py-3.5 pr-1 pl-4 transition-opacity duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-500 group-data-[open]/toc:pointer-events-none group-data-[open]/toc:opacity-0 md:gap-2.5 md:py-4 md:pr-2 md:pl-5 motion-reduce:transition-none"
+        >
+          {headings.map(({ id, level }) => (
+            <span
+              data-toc-tick={id}
+              data-level={level}
+              class:list={[
+                "block h-0.5 rounded-full transition-[width,background-color,box-shadow] duration-200 ease-out motion-reduce:transition-none",
+                level === 2
+                  ? "w-[11px] bg-neutral-500/25 group-hover/ticks:bg-neutral-500/55 data-[active]:w-[15px] md:w-[18px] md:data-[active]:w-6 dark:bg-white/30 dark:group-hover/ticks:bg-white/60"
+                  : "w-[6px] bg-neutral-500/15 group-hover/ticks:bg-neutral-500/45 data-[active]:w-[10px] md:w-[10px] md:data-[active]:w-4 dark:bg-white/15 dark:group-hover/ticks:bg-white/45",
+                "data-[active]:h-[2.5px] data-[active]:bg-primary-500 data-[active]:shadow-[0_0_8px_rgba(241,189,25,0.45)]",
+              ]}
+            />
+          ))}
+        </button>
+
+        <!-- Expanded state: clean Notion-style floating popover -->
+        <nav
+          id="blog-toc-popover"
+          data-toc-popover
+          aria-label={t("blog.tocSections")}
+          class="pointer-events-none invisible absolute right-1.5 top-1/2 flex max-h-[min(62dvh,480px)] w-[min(276px,calc(100vw-28px))] origin-right -translate-y-1/2 translate-x-2.5 scale-[0.97] flex-col rounded-2xl border border-bor-light bg-surface-light opacity-0 shadow-2xl transition-[opacity,transform,visibility] duration-200 ease-out group-data-[open]/toc:pointer-events-auto group-data-[open]/toc:visible group-data-[open]/toc:translate-x-0 group-data-[open]/toc:scale-100 group-data-[open]/toc:opacity-100 motion-reduce:transition-none md:right-0 md:w-[280px] dark:border-neutral-400/60 dark:bg-neutral-700"
+        >
+          <ul class="toc-scroll list-none space-y-0.5 overflow-y-auto overscroll-contain p-2">
+            {headings.map(({ id, text, level }) => (
+              <li>
+                <a
+                  href={`#${id}`}
+                  data-toc-link={id}
+                  data-level={level}
+                  class:list={[
+                    "relative line-clamp-2 rounded-lg py-1.5 pr-2.5 text-[13px] leading-snug transition-colors duration-150",
+                    "hover:bg-neutral-500/5 hover:text-neutral-500 dark:hover:bg-white/6 dark:hover:text-white",
+                    "data-[active]:bg-primary-500/15 data-[active]:font-semibold data-[active]:text-primary-700 dark:data-[active]:bg-primary-500/12 dark:data-[active]:text-primary-500",
+                    "data-[active]:before:absolute data-[active]:before:left-0 data-[active]:before:top-1.5 data-[active]:before:bottom-1.5 data-[active]:before:w-[2.5px] data-[active]:before:rounded-full data-[active]:before:bg-primary-500",
+                    level === 2
+                      ? "pl-2.5 font-semibold text-neutral-500/80 dark:text-white/80"
+                      : "pl-5 text-[12.5px] font-normal text-neutral-300 dark:text-neutral-100",
+                  ]}
+                >
+                  {text}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      </aside>
+    </>
+  )
+}
+
+<script>
+  let tocAbort: AbortController | null = null;
+
+  function destroyToc() {
+    tocAbort?.abort();
+    tocAbort = null;
+  }
+
+  function initToc() {
+    destroyToc();
+
+    const rail = document.querySelector<HTMLElement>("[data-toc-rail]");
+    if (!rail) return; // other pages: exit cleanly on ClientRouter navigations
+
+    const ticksBtn = rail.querySelector<HTMLButtonElement>("[data-toc-ticks]");
+    const backdrop = document.querySelector<HTMLElement>("[data-toc-backdrop]");
+    const tickEls = [...rail.querySelectorAll<HTMLElement>("[data-toc-tick]")];
+    const linkEls = [...rail.querySelectorAll<HTMLAnchorElement>("[data-toc-link]")];
+    if (!ticksBtn || linkEls.length === 0) return;
+
+    const entries = linkEls
+      .map((link) => {
+        const id = link.dataset.tocLink ?? "";
+        const target = document.getElementById(id);
+        const tick = tickEls.find((el) => el.dataset.tocTick === id);
+        return target && tick ? { id, target, link, tick } : null;
+      })
+      .filter((entry): entry is NonNullable<typeof entry> => entry !== null);
+
+    if (entries.length === 0) return;
+
+    tocAbort = new AbortController();
+    const { signal } = tocAbort;
+    const canHover = () => window.matchMedia("(hover: hover) and (min-width: 1024px)").matches;
+
+    let closeTimer: number | undefined;
+    let activeId = entries[0].id;
+
+    const setActive = (id: string) => {
+      const current = entries.find((e) => e.id === id);
+      if (activeId === id && current?.link.hasAttribute("data-active")) return;
+      activeId = id;
+      for (const entry of entries) {
+        const isActive = entry.id === id;
+        entry.tick.toggleAttribute("data-active", isActive);
+        entry.link.toggleAttribute("data-active", isActive);
+        if (isActive) entry.link.setAttribute("aria-current", "location");
+        else entry.link.removeAttribute("aria-current");
+      }
+    };
+
+    const setOpen = (open: boolean) => {
+      window.clearTimeout(closeTimer);
+      rail.toggleAttribute("data-open", open);
+      backdrop?.toggleAttribute("data-open", open && !canHover());
+      ticksBtn.setAttribute("aria-expanded", String(open));
+      if (open) {
+        entries.find((e) => e.id === activeId)?.link.scrollIntoView({ block: "nearest" });
+      }
+    };
+
+    // Desktop hover
+    rail.addEventListener("mouseenter", () => {
+      if (canHover()) setOpen(true);
+    }, { signal });
+
+    rail.addEventListener("mouseleave", () => {
+      if (canHover()) closeTimer = window.setTimeout(() => setOpen(false), 160);
+    }, { signal });
+
+    // Keyboard & touch
+    rail.addEventListener("focusin", () => setOpen(true), { signal });
+    rail.addEventListener("focusout", (event) => {
+      if (!rail.contains(event.relatedTarget as Node | null)) setOpen(false);
+    }, { signal });
+
+    ticksBtn.addEventListener("click", () => setOpen(!rail.hasAttribute("data-open")), { signal });
+    backdrop?.addEventListener("click", () => setOpen(false), { signal });
+
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Escape") setOpen(false);
+    }, { signal });
+
+    // Smooth jump on click
+    for (const entry of entries) {
+      entry.link.addEventListener("click", (event) => {
+        event.preventDefault();
+        const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        entry.target.scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "start" });
+        history.replaceState(null, "", `#${entry.id}`);
+        setActive(entry.id);
+        if (!canHover()) setOpen(false);
+      }, { signal });
+    }
+
+    // Lightweight rAF-throttled scroll-spy
+    let ticking = false;
+    const updateOnScroll = () => {
+      ticking = false;
+      const offset = 120;
+      let current = entries[0].id;
+
+      for (const entry of entries) {
+        if (entry.target.getBoundingClientRect().top <= offset) current = entry.id;
+        else break;
+      }
+      if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 24) {
+        current = entries[entries.length - 1].id;
+      }
+      setActive(current);
+    };
+
+    window.addEventListener(
+      "scroll",
+      () => {
+        if (!ticking) {
+          ticking = true;
+          requestAnimationFrame(updateOnScroll);
+        }
+      },
+      { passive: true, signal },
+    );
+
+    updateOnScroll();
+  }
+
+  document.addEventListener("astro:page-load", initToc);
+  document.addEventListener("astro:before-swap", destroyToc);
+</script>
