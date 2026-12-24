@@ -1,10 +1,16 @@
 ---
+import type { ResourcesSummary } from "@/types";
 import MainNav from "@/components/header/MainNav.astro";
 import ThemeToggle from "@/components/ui/ThemeToggle.astro";
 import Logo from "@/assets/logos/logo-circle.svg";
 import MobileMenu from "@/components/header/MobileMenu.astro";
 import { getLangFromUrl, useTranslations } from "@/i18n/utils";
 
+interface Props {
+  resources: ResourcesSummary;
+}
+
+const { resources } = Astro.props;
 const t = useTranslations(getLangFromUrl(Astro.url));
 
 ---
@@ -12,7 +18,7 @@ const t = useTranslations(getLangFromUrl(Astro.url));
 <header
   transition:name="site-header"
   transition:animate="none"
-  class="w-full sticky top-0 z-40 bg-surface-light dark:bg-surface-dark border-b border-bor-light dark:border-bor-dark transition-colors duration-300"
+  class="w-full sticky top-0 z-40 border-b border-bor-light/80 bg-surface-light/80 backdrop-blur-xl backdrop-saturate-150 transition-colors duration-300 dark:border-white/8 dark:bg-surface-dark/75"
 >
   <div
     class="max-w-7xl mx-auto px-4 py-3 md:px-8 flex items-center justify-between"
@@ -29,7 +35,7 @@ const t = useTranslations(getLangFromUrl(Astro.url));
     <div class="flex items-center gap-6 lg:gap-9">
       <!-- Desktop Navigation -->
       <div class="hidden md:flex items-center">
-        <MainNav />
+        <MainNav resources={resources} />
       </div>
 
       <!-- Actions -->
@@ -62,4 +68,4 @@ const t = useTranslations(getLangFromUrl(Astro.url));
   </div>
 </header>
 
-<MobileMenu />
+<MobileMenu resources={resources} />

@@ -7,8 +7,8 @@ import MagneticButtons from "@/components/ui/MagneticButtons.astro";
 import NavigationProgress from "@/components/ui/NavigationProgress.astro";
 import ScrambleText from "@/components/ui/ScrambleText.astro";
 import CodiDock from "@/components/codi/CodiDock.astro";
-import { getOptions } from "@/helpers";
-import { OptionsSchema } from "@/types";
+import { getOptions, getResourcesSummary } from "@/helpers";
+import { OptionsSchema, ResourcesSummarySchema } from "@/types";
 import "@/styles/global.css";
 import bg from "@/assets/backgrounds/bg-pattern-dark.png";
 
@@ -30,7 +30,12 @@ const pageTitle = title ? `${title} | ${siteConfig.name}` : siteConfig.title;
 // Absolute URLs for Google and link previews ("/og-image.jpg" → "https://codeatd.dev/og-image.jpg")
 const canonical = new URL(Astro.url.pathname, Astro.site);
 const ogImage = new URL(image, Astro.site); // a WordPress URL stays as it is
-const options = OptionsSchema.parse(await getOptions());
+const [rawOptions, rawResources] = await Promise.all([
+  getOptions(),
+  getResourcesSummary(),
+]);
+const options = OptionsSchema.parse(rawOptions);
+const resources = ResourcesSummarySchema.parse(rawResources);
 ---
 
 <!doctype html>
@@ -98,7 +103,7 @@ const options = OptionsSchema.parse(await getOptions());
   </head>
   <body class="bg-surface-light text-neutral-500 dark:bg-surface-dark dark:text-white min-h-screen flex flex-col overflow-x-clip">
     <NavigationProgress />
-    <Header />
+    <Header resources={resources} />
     <slot name="before-main-content" />
     <main class="flex-grow container">
       <slot />
