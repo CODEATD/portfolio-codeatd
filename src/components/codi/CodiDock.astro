@@ -263,6 +263,7 @@ const tooltipClass =
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
     let open = false;
+    let lastScrollY = window.scrollY;
     let scrolled = false;
     let playing = false;
     let hovering = false;
@@ -323,12 +324,25 @@ const tooltipClass =
       }
     }
 
-    function syncScrollTop() {
-      const next = window.scrollY > CODI_CONFIG.scrollTopThreshold;
+    function setScrollTopVisible(next: boolean) {
       if (next === scrolled) return;
       scrolled = next;
       root!.dataset.scrolled = String(scrolled);
       syncScrollTopInteractivity();
+    }
+
+    function syncScrollTop() {
+      const y = window.scrollY;
+      if (y <= CODI_CONFIG.scrollTopThreshold) {
+        lastScrollY = y;
+        setScrollTopVisible(false);
+        return;
+      }
+      const delta = y - lastScrollY;
+      if (Math.abs(delta) < 8) return;
+      lastScrollY = y;
+      // Show ONLY when the user scrolls upward (delta < 0), hide when scrolling down
+      setScrollTopVisible(delta < 0);
     }
 
     gsap.set(items, { x: 0, y: 0, scale: 0.4, autoAlpha: 0 });
@@ -396,6 +410,7 @@ const tooltipClass =
 
     scrollTopBtn?.addEventListener("click", () => {
       window.scrollTo({ top: 0, behavior: reduced ? "auto" : "smooth" });
+      setScrollTopVisible(false);
       flashFace("feliz", 900);
       resetIdle();
     });
@@ -432,7 +447,8 @@ const tooltipClass =
     document.addEventListener("astro:after-swap", () => {
       loading = false;
       syncFace();
-      syncScrollTop();
+      lastScrollY = window.scrollY;
+      setScrollTopVisible(false);
       brain?.onNavigate();
     });
 
