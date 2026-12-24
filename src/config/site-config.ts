@@ -25,21 +25,12 @@ export const resourceLinks = [
     name: "Blog",
     href: "/blog",
     icon: "ri-article-line",
-    soon: false,
   },
   {
     key: "tools",
     name: "Herramientas",
     href: "/tools",
     icon: "ri-tools-line",
-    soon: false,
-  },
-  {
-    key: "roadmap",
-    name: "Rutas",
-    href: "/roadmap",
-    icon: "ri-route-line",
-    soon: true,
   },
 ] as const;
 
