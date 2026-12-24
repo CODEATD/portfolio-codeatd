@@ -1,5 +1,14 @@
 ---
-import { navLinks } from "@/config/site-config";
+import type { ResourcesSummary } from "@/types";
+import { navLinks, resourceLinks } from "@/config/site-config";
+import { getLangFromUrl, useTranslations } from "@/i18n/utils";
+
+interface Props {
+  resources: ResourcesSummary;
+}
+
+const { resources } = Astro.props;
+const t = useTranslations(getLangFromUrl(Astro.url));
 
 const currentPath = Astro.url.pathname;
 const isActive = (href: string) => {
@@ -7,15 +16,27 @@ const isActive = (href: string) => {
   return currentPath.startsWith(href);
 };
 
-// Base styles for all navigation links
+const isResourcesActive = resourceLinks.some((item) => !item.soon && isActive(item.href));
+const initialPreview = isActive("/tools") ? "tools" : isActive("/blog") ? "blog" : "blog";
+
 const baseStyles =
   "link-split px-2 py-1 text-sm font-semibold transition-colors duration-200";
 
-// Function to get the appropriate classes for each link based on its active state
-const getLinkClasses = (href: string) => {
-  return isActive(href)
-    ? "font-bold text-primary-500 hover:text-neutral-500 focus-visible:text-neutral-500 dark:text-primary-400 dark:hover:text-black dark:focus-visible:text-black" // Active
-    : "text-neutral-500 dark:text-white dark:hover:text-black dark:focus-visible:text-black"; // Inactive
+const getLinkClasses = (href: string) =>
+  isActive(href)
+    ? "font-bold text-primary-500 hover:text-neutral-500 focus-visible:text-neutral-500 dark:text-primary-400 dark:hover:text-black dark:focus-visible:text-black"
+    : "text-neutral-500 dark:text-white dark:hover:text-black dark:focus-visible:text-black";
+
+const getDescription = (key: (typeof resourceLinks)[number]["key"]) => {
+  if (key === "blog") return t("nav.blogDesc");
+  if (key === "tools") return t("nav.toolsDesc");
+  return t("nav.roadmapDesc");
+};
+
+const getCount = (key: (typeof resourceLinks)[number]["key"]) => {
+  if (key === "blog") return resources.postsCount;
+  if (key === "tools") return resources.toolsCount;
+  return null;
 };
 ---
 
@@ -27,4 +48,343 @@ const getLinkClasses = (href: string) => {
       </a>
     ))
   }
+
+  <!-- Recursos dropdown (Propuesta B+ natural · Glass blur real + contadores + preview real) -->
+  <div
+    class="nav-dropdown relative"
+    data-nav-dropdown
+    data-open="false"
+    data-active-preview={initialPreview}
+  >
+    <button
+      type="button"
+      data-nav-trigger
+      aria-expanded="false"
+      aria-controls="nav-resources-panel"
+      class:list={[
+        "inline-flex cursor-pointer items-center gap-1 rounded-full px-2.5 py-1.5 text-sm font-semibold transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-500",
+        isResourcesActive
+          ? "font-bold text-primary-600 dark:text-primary-400"
+          : "text-neutral-500 hover:text-primary-600 dark:text-white dark:hover:text-primary-400",
+      ]}
+    >
+      <span>{t("nav.resources")}</span>
+      <i
+        class="ri-arrow-down-s-line nav-chevron text-base leading-none transition-transform duration-200"
+        aria-hidden="true"
+      />
+    </button>
+
+    <!-- Invisible pt-3 hover bridge so pointer travel never closes the panel -->
+    <div
+      id="nav-resources-panel"
+      data-nav-panel
+      inert
+      class="nav-panel pointer-events-none absolute top-full right-0 pt-3 lg:left-1/2 lg:right-auto lg:-translate-x-1/2"
+    >
+      <div
+        role="menu"
+        aria-label={t("nav.resourcesMenu")}
+        class="grid w-[540px] max-w-[calc(100vw-2rem)] grid-cols-[1.06fr_0.94fr] overflow-hidden rounded-2xl border border-neutral-500/12 bg-surface-light/72 shadow-2xl shadow-black/15 ring-1 ring-inset ring-white/50 backdrop-blur-2xl backdrop-saturate-150 dark:border-white/12 dark:bg-surface-dark/65 dark:shadow-black/75 dark:ring-white/6"
+      >
+        <!-- Left column: neutral icons lighting up in gold + dashed active/hover accent + WP counters -->
+        <div class="flex flex-col justify-between border-r border-neutral-500/10 p-2.5 dark:border-white/10">
+          <div class="flex flex-col gap-1">
+            {
+              resourceLinks.map((item) => {
+                const count = getCount(item.key);
+                const active = !item.soon && isActive(item.href);
+
+                return item.soon ? (
+                  <div
+                    role="menuitem"
+                    tabindex="0"
+                    aria-disabled="true"
+                    data-preview-trigger={item.key}
+                    class="group flex cursor-default items-center gap-3 rounded-xl border border-transparent p-2.5 transition-colors hover:border-dashed hover:border-neutral-300/60 hover:bg-neutral-500/4 dark:hover:border-white/18 dark:hover:bg-white/4"
+                  >
+                    <span
+                      aria-hidden="true"
+                      class="grid size-9 shrink-0 place-items-center rounded-lg border border-neutral-500/10 bg-neutral-500/5 text-lg text-neutral-300 transition-colors group-hover:border-primary-500/35 group-hover:bg-primary-500/10 group-hover:text-primary-600 dark:border-white/10 dark:bg-white/5 dark:text-neutral-200 dark:group-hover:text-primary-500"
+                    >
+                      <i class={item.icon} />
+                    </span>
+                    <span class="min-w-0 flex-1">
+                      <span class="block font-heading text-sm font-semibold leading-tight text-neutral-500/80 dark:text-white/80">
+                        {item.name}
+                      </span>
+                      <span class="block truncate text-xs text-neutral-300 dark:text-neutral-200">
+                        {getDescription(item.key)}
+                      </span>
+                    </span>
+                    <span class="shrink-0 rounded-full border border-neutral-500/10 bg-neutral-500/5 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-neutral-300 dark:border-white/10 dark:bg-white/6 dark:text-neutral-100">
+                      {t("nav.soon")}
+                    </span>
+                  </div>
+                ) : (
+                  <a
+                    href={item.href}
+                    role="menuitem"
+                    data-preview-trigger={item.key}
+                    class:list={[
+                      "group flex items-center gap-3 rounded-xl border p-2.5 transition-colors focus-visible:outline-2 focus-visible:outline-primary-500",
+                      active
+                        ? "border-dashed border-primary-500/55 bg-primary-500/10 dark:bg-primary-500/10"
+                        : "border-transparent hover:border-dashed hover:border-primary-500/45 hover:bg-neutral-500/4 dark:hover:bg-white/5",
+                    ]}
+                  >
+                    <span
+                      aria-hidden="true"
+                      class:list={[
+                        "grid size-9 shrink-0 place-items-center rounded-lg border text-lg transition-colors",
+                        active
+                          ? "border-primary-500/40 bg-primary-500/15 text-primary-600 dark:text-primary-500"
+                          : "border-neutral-500/10 bg-neutral-500/5 text-neutral-400 group-hover:border-primary-500/40 group-hover:bg-primary-500/12 group-hover:text-primary-600 dark:border-white/10 dark:bg-white/5 dark:text-neutral-100 dark:group-hover:text-primary-500",
+                      ]}
+                    >
+                      <i class={item.icon} />
+                    </span>
+                    <span class="min-w-0 flex-1">
+                      <span
+                        class:list={[
+                          "block font-heading text-sm font-semibold leading-tight transition-colors",
+                          active
+                            ? "text-primary-700 dark:text-primary-400"
+                            : "text-neutral-500 dark:text-white",
+                        ]}
+                      >
+                        {item.name}
+                      </span>
+                      <span class="block truncate text-xs text-neutral-300 dark:text-neutral-100">
+                        {getDescription(item.key)}
+                      </span>
+                    </span>
+                    {count !== null && count > 0 && (
+                      <span class="shrink-0 rounded-full border border-neutral-500/10 bg-neutral-500/6 px-2 py-0.5 font-mono text-[11px] font-semibold text-neutral-400 dark:border-white/10 dark:bg-white/7 dark:text-neutral-100">
+                        {count}
+                      </span>
+                    )}
+                  </a>
+                );
+              })
+            }
+          </div>
+
+          <a
+            href="/projects/category/experimentos"
+            class="mt-2 flex items-center justify-between border-t border-neutral-500/10 px-2.5 pt-2.5 pb-1 text-xs font-medium text-neutral-300 transition-colors hover:text-primary-600 dark:border-white/10 dark:text-neutral-100 dark:hover:text-primary-400"
+          >
+            <span class="inline-flex items-center gap-1.5">
+              <i class="ri-flask-line text-sm" aria-hidden="true" />
+              {t("nav.experiments")}
+            </span>
+            <i class="ri-arrow-right-up-line text-sm" aria-hidden="true" />
+          </a>
+        </div>
+
+        <!-- Right column: dynamic contextual preview fed by WordPress -->
+        <div class="p-3">
+          <!-- Preview: Blog -->
+          <div data-preview-card="blog" class="preview-card flex h-full flex-col gap-2.5">
+            {
+              resources.latestPost ? (
+                <a
+                  href={`/blog/${resources.latestPost.slug}`}
+                  class="group flex h-full flex-col gap-2.5 rounded-xl border border-neutral-500/10 bg-neutral-500/4 p-2.5 transition-colors hover:border-dashed hover:border-primary-500/50 dark:border-white/10 dark:bg-black/35"
+                >
+                  <div class="relative aspect-[16/9] w-full overflow-hidden rounded-lg border border-neutral-500/10 bg-neutral-500/8 dark:border-white/10 dark:bg-white/5">
+                    {resources.latestPost.image ? (
+                      <img
+                        src={resources.latestPost.image.url}
+                        alt={resources.latestPost.title}
+                        width={resources.latestPost.image.width}
+                        height={resources.latestPost.image.height}
+                        loading="lazy"
+                        class="size-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
+                      />
+                    ) : (
+                      <div class="grid size-full place-items-center text-neutral-300 dark:text-neutral-200">
+                        <i class="ri-article-line text-2xl" aria-hidden="true" />
+                      </div>
+                    )}
+                  </div>
+                  <div class="flex flex-col gap-1">
+                    <span class="font-mono text-[10px] uppercase tracking-wider text-primary-700 dark:text-primary-400">
+                      {t("nav.latestPost")}
+                    </span>
+                    <p class="line-clamp-2 font-heading text-sm font-semibold leading-snug text-neutral-500 group-hover:text-primary-700 dark:text-white dark:group-hover:text-primary-400">
+                      {resources.latestPost.title}
+                    </p>
+                  </div>
+                </a>
+              ) : (
+                <div class="flex h-full flex-col justify-center rounded-xl border border-neutral-500/10 bg-neutral-500/4 p-4 dark:border-white/10 dark:bg-black/35">
+                  <p class="font-heading text-sm font-semibold text-neutral-500 dark:text-white">Blog</p>
+                  <p class="mt-1 text-xs text-neutral-300 dark:text-neutral-100">{t("nav.blogDesc")}</p>
+                </div>
+              )
+            }
+          </div>
+
+          <!-- Preview: Tools -->
+          <div data-preview-card="tools" class="preview-card flex h-full flex-col gap-2.5">
+            <a
+              href="/tools"
+              class="group flex h-full flex-col justify-between gap-3 rounded-xl border border-neutral-500/10 bg-neutral-500/4 p-3 transition-colors hover:border-dashed hover:border-primary-500/50 dark:border-white/10 dark:bg-black/35"
+            >
+              <div class="grid grid-cols-2 gap-2">
+                {
+                  resources.sampleTools.slice(0, 4).map((tool) => (
+                    <div class="flex items-center gap-2 rounded-lg border border-neutral-500/10 bg-surface-light/80 px-2 py-1.5 dark:border-white/8 dark:bg-white/5">
+                      {tool.logo ? (
+                        <img
+                          src={tool.logo.url}
+                          alt=""
+                          width="20"
+                          height="20"
+                          loading="lazy"
+                          class="size-5 shrink-0 rounded object-contain"
+                        />
+                      ) : (
+                        <span class="grid size-5 shrink-0 place-items-center rounded bg-neutral-500/10 font-mono text-[10px] font-bold dark:bg-white/10">
+                          {tool.name.slice(0, 1)}
+                        </span>
+                      )}
+                      <span class="truncate text-xs font-medium text-neutral-500 dark:text-white">
+                        {tool.name}
+                      </span>
+                    </div>
+                  ))
+                }
+              </div>
+              <div class="flex flex-col gap-1">
+                <span class="font-mono text-[10px] uppercase tracking-wider text-primary-700 dark:text-primary-400">
+                  {t("nav.toolsPreviewTitle")} · {resources.toolsCount}
+                </span>
+                <p class="text-xs leading-relaxed text-neutral-300 dark:text-neutral-100">
+                  {t("nav.toolsPreviewDesc")}
+                </p>
+              </div>
+            </a>
+          </div>
+
+          <!-- Preview: Roadmap (upcoming) -->
+          <div data-preview-card="roadmap" class="preview-card flex h-full flex-col gap-2.5">
+            <div class="flex h-full flex-col justify-between gap-3 rounded-xl border border-neutral-500/10 bg-neutral-500/4 p-3 dark:border-white/10 dark:bg-black/35">
+              <div class="flex items-center gap-1.5 pt-2">
+                <span class="flex-1 rounded-lg border border-primary-500/35 bg-primary-500/10 px-2 py-2 text-center font-mono text-[10px] font-semibold text-neutral-500 dark:text-white">
+                  Bases
+                </span>
+                <i class="ri-arrow-right-s-line text-neutral-300" aria-hidden="true" />
+                <span class="flex-1 rounded-lg border border-neutral-500/15 bg-surface-light/70 px-2 py-2 text-center font-mono text-[10px] font-semibold text-neutral-500 dark:border-white/12 dark:bg-white/5 dark:text-white">
+                  Front
+                </span>
+                <i class="ri-arrow-right-s-line text-neutral-300" aria-hidden="true" />
+                <span class="flex-1 rounded-lg border border-neutral-500/15 bg-surface-light/70 px-2 py-2 text-center font-mono text-[10px] font-semibold text-neutral-500 dark:border-white/12 dark:bg-white/5 dark:text-white">
+                  Full
+                </span>
+              </div>
+              <div class="flex flex-col gap-1">
+                <span class="font-mono text-[10px] uppercase tracking-wider text-neutral-300 dark:text-neutral-200">
+                  {t("nav.soon")}
+                </span>
+                <p class="text-xs leading-relaxed text-neutral-300 dark:text-neutral-100">
+                  {t("nav.roadmapPreviewDesc")}
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
 </nav>
+
+<style>
+  .nav-panel {
+    opacity: 0;
+    transform: translateY(8px) scale(0.985);
+    transform-origin: top center;
+    transition: opacity 0.18s ease, transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .nav-dropdown[data-open="true"] .nav-panel {
+    opacity: 1;
+    pointer-events: auto;
+    transform: translateY(0) scale(1);
+  }
+
+  .nav-dropdown[data-open="true"] .nav-chevron {
+    transform: rotate(180deg);
+  }
+
+  .preview-card {
+    display: none;
+  }
+
+  .nav-dropdown[data-active-preview="blog"] [data-preview-card="blog"],
+  .nav-dropdown[data-active-preview="tools"] [data-preview-card="tools"],
+  .nav-dropdown[data-active-preview="roadmap"] [data-preview-card="roadmap"] {
+    display: flex;
+  }
+</style>
+
+<script>
+  let navController: AbortController | null = null;
+
+  function initNavDropdown() {
+    navController?.abort();
+    const dropdown = document.querySelector<HTMLElement>("[data-nav-dropdown]");
+    const trigger = dropdown?.querySelector<HTMLButtonElement>("[data-nav-trigger]");
+    const panel = dropdown?.querySelector<HTMLElement>("[data-nav-panel]");
+    if (!dropdown || !trigger || !panel) return;
+
+    navController = new AbortController();
+    const { signal } = navController;
+    let closeTimer: number | undefined;
+
+    function setOpen(next: boolean) {
+      dropdown!.dataset.open = String(next);
+      trigger!.setAttribute("aria-expanded", String(next));
+      if (next) panel!.removeAttribute("inert");
+      else panel!.setAttribute("inert", "");
+    }
+
+    dropdown.addEventListener("mouseenter", () => {
+      window.clearTimeout(closeTimer);
+      setOpen(true);
+    }, { signal });
+
+    dropdown.addEventListener("mouseleave", () => {
+      closeTimer = window.setTimeout(() => setOpen(false), 140);
+    }, { signal });
+
+    trigger.addEventListener("click", (e) => {
+      e.stopPropagation();
+      setOpen(dropdown.dataset.open !== "true");
+    }, { signal });
+
+    dropdown.querySelectorAll<HTMLElement>("[data-preview-trigger]").forEach((el) => {
+      const key = el.dataset.previewTrigger;
+      if (!key) return;
+      el.addEventListener("mouseenter", () => { dropdown.dataset.activePreview = key; }, { signal });
+      el.addEventListener("focus", () => { dropdown.dataset.activePreview = key; }, { signal });
+    });
+
+    document.addEventListener("click", (e) => {
+      if (dropdown.dataset.open === "true" && !dropdown.contains(e.target as Node)) {
+        setOpen(false);
+      }
+    }, { signal });
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && dropdown.dataset.open === "true") {
+        setOpen(false);
+        trigger.focus();
+      }
+    }, { signal });
+  }
+
+  document.addEventListener("astro:page-load", initNavDropdown);
+  document.addEventListener("astro:before-swap", () => navController?.abort());
+</script>
