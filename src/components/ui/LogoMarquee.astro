@@ -9,6 +9,8 @@ interface Props {
   label?: string;
   duration?: number;
   id?: string;
+  ctaHref?: string;
+  ctaText?: string;
   class?: string;
 }
 
@@ -17,6 +19,8 @@ const {
   label = t("marquee.label"),
   duration = 60,
   id = "logo-marquee",
+  ctaHref,
+  ctaText,
   class: className = "",
 } = Astro.props;
 
@@ -74,4 +78,18 @@ const copies = [0, 1];
       }
     </div>
   </div>
+
+  {
+    ctaHref && ctaText && (
+      <div class="container pb-6 text-center">
+        <a
+          href={ctaHref}
+          class="inline-flex items-center gap-1.5 rounded-full border border-bor-light px-4 py-1.5 text-xs font-semibold text-neutral-400 transition-colors hover:border-primary-500 hover:text-primary-700 dark:border-neutral-400/60 dark:text-neutral-100 dark:hover:border-primary-500 dark:hover:text-primary-500"
+        >
+          <span>{ctaText}</span>
+          <i class="ri-arrow-right-up-line" aria-hidden="true" />
+        </a>
+      </div>
+    )
+  }
 </section>

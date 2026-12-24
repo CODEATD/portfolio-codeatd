@@ -128,7 +128,12 @@ const structuredData = {
       : undefined}
     media={{ light: hero.image_light, dark: hero.image_dark, badgeText: hero.badge_text }}
   />
-  <LogoMarquee slot="before-main-content" label={options.marquee_label} />
+  <LogoMarquee
+    slot="before-main-content"
+    label={options.marquee_label}
+    ctaHref="/tools"
+    ctaText={t("marquee.cta")}
+  />
 
   <About
     label={about.title.rendered}
