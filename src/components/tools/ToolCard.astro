@@ -20,6 +20,7 @@ const pricingLabels: Record<ToolPricing, string> = {
 };
 
 const plainName = toPlainText(tool.name);
+const categoryLabel = toPlainText(tool.category);
 const pricingLabel = pricingLabels[tool.pricing];
 const initial = plainName.charAt(0).toUpperCase() || "T";
 const relatedText = tool.relatedLabel || t("toolsPage.relatedDefault");
@@ -33,7 +34,7 @@ const normalize = (value: string) =>
     .trim();
 
 const searchIndex = normalize(
-  [plainName, tool.domain, tool.description, tool.category, pricingLabel].join(" "),
+  [plainName, tool.domain, tool.description, categoryLabel, pricingLabel].join(" "),
 );
 const isOwn = variant === "own";
 ---
@@ -120,7 +121,7 @@ const isOwn = variant === "own";
     <!-- Footer: category + links -->
     <div class="mt-auto flex flex-wrap items-center justify-between gap-3 border-t border-bor-light pt-3 dark:border-neutral-400/50">
       <span class="font-mono text-[11px] tracking-wide text-neutral-300 dark:text-neutral-200">
-        {tool.category}
+        {categoryLabel}
       </span>
 
       <div class="flex flex-wrap items-center gap-3.5">
