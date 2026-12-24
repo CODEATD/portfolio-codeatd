@@ -1,0 +1,275 @@
+---
+import PageHero from "@/components/ui/PageHero.astro";
+import ToolCard from "@/components/tools/ToolCard.astro";
+import type { Category, Tool } from "@/types";
+import { getLangFromUrl, useTranslations } from "@/i18n/utils";
+
+interface Props {
+  tools: Tool[];
+  categories: Category[];
+  current?: Category;
+}
+
+const { tools, categories, current } = Astro.props;
+const t = useTranslations(getLangFromUrl(Astro.url));
+
+// Own tools block only renders on /tools when at least one tool has is_own = true
+const ownTools = current ? [] : tools.filter((tool) => tool.isOwn);
+const directoryAll = tools.filter((tool) => !tool.isOwn);
+const visibleTools = current
+  ? directoryAll.filter((tool) => tool.categorySlugs.includes(current.slug))
+  : directoryAll;
+
+// Category counts only reflect recommended tools shown in the directory
+const categoryChips = [
+  { name: t("toolsPage.all"), slug: "", href: "/tools", count: directoryAll.length },
+  ...categories
+    .map((category) => ({
+      name: category.name,
+      slug: category.slug,
+      href: `/tools/category/${category.slug}`,
+      count: directoryAll.filter((tool) => tool.categorySlugs.includes(category.slug)).length,
+    }))
+    .filter((chip) => chip.count > 0),
+];
+
+const crumbs = [
+  { name: t("breadcrumb.home"), href: "/" },
+  current
+    ? { name: t("toolsPage.title"), href: "/tools" }
+    : { name: t("toolsPage.title") },
+  ...(current ? [{ name: current.name }] : []),
+];
+
+const total = visibleTools.length;
+const noun = total === 1 ? t("toolsPage.tool") : t("toolsPage.tools");
+---
+
+<section
+  aria-labelledby="tools-title"
+  class="pb-20 sm:pb-28 lg:pb-30"
+  data-tools-page
+>
+  <div transition:name="tools-hero">
+    <PageHero
+      crumbs={crumbs}
+      id="tools-title"
+      label={t("toolsPage.title")}
+      heading={t("toolsPage.heading")}
+      intro={t("toolsPage.text")}
+      itemClass="tools-reveal-item"
+    />
+  </div>
+
+  <!-- Optional block: only rendered once you publish your first tool with is_own = true -->
+  {
+    ownTools.length > 0 && (
+      <section aria-labelledby="own-tools-heading" class="tools-reveal-item mt-14">
+        <span class="font-mono text-xs font-semibold uppercase tracking-[0.14em] text-primary-700 dark:text-primary-500">
+          {"{··}"} {t("toolsPage.ownKicker")}
+        </span>
+        <h2
+          id="own-tools-heading"
+          class="mt-1.5 font-heading text-2xl font-semibold tracking-tight text-neutral-500 sm:text-3xl dark:text-white"
+        >
+          {t("toolsPage.ownHeading")}
+        </h2>
+        <ul class="mt-6 grid grid-cols-1 gap-5 md:grid-cols-2">
+          {ownTools.map((tool) => (
+            <ToolCard tool={tool} variant="own" />
+          ))}
+        </ul>
+      </section>
+    )
+  }
+
+  <!-- Directory section: no redundant heading when ownTools is empty -->
+  <div class:list={[ownTools.length > 0 ? "mt-16" : "mt-12 sm:mt-16"]}>
+    {
+      ownTools.length > 0 && (
+        <h2 class="tools-reveal-item mb-5 font-heading text-2xl font-semibold tracking-tight text-neutral-500 sm:text-3xl dark:text-white">
+          {t("toolsPage.recommendedHeading")}
+        </h2>
+      )
+    }
+
+    <!-- Filter chips (real URLs) + real-time client search -->
+    <div class="tools-reveal-item flex flex-col gap-4 border-b border-bor-light pb-5 lg:flex-row lg:items-center lg:justify-between dark:border-neutral-400/50">
+      <nav aria-label={t("toolsPage.categories")} class="min-w-0">
+        <ul class="flex gap-2 overflow-x-auto pb-1 [scrollbar-width:none] md:flex-wrap md:overflow-visible md:pb-0">
+          {
+            categoryChips.map(({ name, slug, href, count }) => {
+              const active = slug === (current?.slug ?? "");
+              return (
+                <li class="shrink-0">
+                  <a
+                    href={href}
+                    aria-current={active ? "page" : undefined}
+                    class:list={[
+                      "inline-flex items-center gap-2 rounded-full border px-4 py-1.5 text-sm font-medium transition-colors",
+                      active
+                        ? "border-primary-500 bg-primary-500 font-semibold text-neutral-500"
+                        : "border-bor-light text-neutral-400 hover:border-neutral-500 hover:text-neutral-500 dark:border-neutral-400 dark:text-neutral-50 dark:hover:border-white dark:hover:text-white",
+                    ]}
+                  >
+                    <Fragment set:html={name} />
+                    <span class="text-xs opacity-60">{count}</span>
+                  </a>
+                </li>
+              );
+            })
+          }
+        </ul>
+      </nav>
+
+      {
+        total > 0 && (
+          <label class="relative w-full shrink-0 lg:w-64">
+            <span class="sr-only">{t("toolsPage.searchLabel")}</span>
+            <i
+              class="ri-search-line pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-base text-neutral-200"
+              aria-hidden="true"
+            />
+            <input
+              type="search"
+              data-tools-search
+              placeholder={t("toolsPage.searchPlaceholder")}
+              autocomplete="off"
+              class="h-10 w-full rounded-full border border-bor-light bg-surface-light pr-4 pl-10 text-sm text-neutral-500 placeholder:text-neutral-200 transition-[border-color,box-shadow] focus:border-primary-500 focus:outline-none focus:ring-4 focus:ring-primary-500/25 dark:border-neutral-400 dark:bg-neutral-800 dark:text-white dark:placeholder:text-neutral-300"
+            />
+          </label>
+        )
+      }
+    </div>
+
+    {
+      total === 0 ? (
+        <p class="mt-10 rounded-2xl border border-dashed border-bor-light p-10 text-center text-sm text-neutral-300 dark:border-neutral-400 dark:text-neutral-100">
+          {t("toolsPage.empty")}
+        </p>
+      ) : (
+        <>
+          <p
+            data-tools-count
+            data-showing={t("toolsPage.showing")}
+            data-of={t("toolsPage.of")}
+            data-total={total}
+            data-singular={t("toolsPage.tool")}
+            data-plural={t("toolsPage.tools")}
+            class="tools-reveal-item mt-6 text-xs font-semibold uppercase tracking-[0.2em] text-neutral-300 dark:text-neutral-100"
+          >
+            {`${t("toolsPage.showing")} ${total} ${t("toolsPage.of")} ${total} ${noun}`}
+          </p>
+
+          <ul class="mt-6 grid grid-cols-1 gap-5 md:grid-cols-2">
+            {visibleTools.map((tool) => (
+              <ToolCard tool={tool} />
+            ))}
+          </ul>
+
+          <div
+            data-tools-empty
+            hidden
+            class="mt-6 rounded-2xl border border-dashed border-bor-light p-10 text-center text-sm text-neutral-300 dark:border-neutral-400 dark:text-neutral-100"
+          >
+            <p>{t("toolsPage.emptySearch")}</p>
+            <button
+              type="button"
+              data-tools-clear
+              class="mt-4 inline-flex cursor-pointer items-center rounded-full border border-neutral-300 px-4 py-1.5 text-xs font-semibold text-neutral-500 transition-colors hover:border-primary-500 hover:text-primary-700 dark:border-neutral-200 dark:text-white dark:hover:border-primary-500 dark:hover:text-primary-500"
+            >
+              {t("toolsPage.clearSearch")}
+            </button>
+          </div>
+        </>
+      )
+    }
+  </div>
+</section>
+
+<script>
+  import { gsap } from "gsap";
+
+  let toolsAbort: AbortController | null = null;
+  let toolsTween: gsap.core.Tween | null = null;
+
+  function normalize(value: string) {
+    return value
+      .toLowerCase()
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .trim();
+  }
+
+  function destroyToolsGallery() {
+    toolsAbort?.abort();
+    toolsAbort = null;
+    toolsTween?.kill();
+    toolsTween = null;
+  }
+
+  function initToolsGallery() {
+    destroyToolsGallery();
+
+    const section = document.querySelector<HTMLElement>("[data-tools-page]");
+    if (!section) return;
+
+    // 1. Live client-side search (filters pre-rendered cards, zero HTML templates)
+    const searchInput = section.querySelector<HTMLInputElement>("[data-tools-search]");
+    const cards = [...section.querySelectorAll<HTMLElement>("[data-tool-card]")];
+    const countEl = section.querySelector<HTMLElement>("[data-tools-count]");
+    const emptyEl = section.querySelector<HTMLElement>("[data-tools-empty]");
+    const clearBtn = section.querySelector<HTMLButtonElement>("[data-tools-clear]");
+
+    if (searchInput && cards.length > 0) {
+      toolsAbort = new AbortController();
+      const { signal } = toolsAbort;
+
+      const applyFilter = () => {
+        const query = normalize(searchInput.value);
+        let visible = 0;
+
+        for (const card of cards) {
+          const matches = !query || (card.dataset.search ?? "").includes(query);
+          card.hidden = !matches;
+          if (matches) visible++;
+        }
+
+        if (countEl) {
+          const total = countEl.dataset.total ?? String(cards.length);
+          const noun = visible === 1 ? countEl.dataset.singular : countEl.dataset.plural;
+          countEl.textContent = `${countEl.dataset.showing} ${visible} ${countEl.dataset.of} ${total} ${noun}`;
+        }
+        if (emptyEl) emptyEl.hidden = visible > 0;
+      };
+
+      searchInput.addEventListener("input", applyFilter, { signal });
+      clearBtn?.addEventListener(
+        "click",
+        () => {
+          searchInput.value = "";
+          applyFilter();
+          searchInput.focus();
+        },
+        { signal },
+      );
+    }
+
+    // 2. Subtle entrance reveal
+    if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      toolsTween = gsap.from(
+        section.querySelectorAll(".tools-reveal-item, .tool-anim-card"),
+        {
+          y: 26,
+          autoAlpha: 0,
+          duration: 0.65,
+          ease: "power3.out",
+          stagger: 0.05,
+        },
+      );
+    }
+  }
+
+  document.addEventListener("astro:page-load", initToolsGallery);
+  document.addEventListener("astro:before-swap", destroyToolsGallery);
+</script>
