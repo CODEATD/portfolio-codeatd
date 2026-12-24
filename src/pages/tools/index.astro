@@ -1,0 +1,23 @@
+---
+import Layout from "@/layouts/Layout.astro";
+import ToolsGallery from "@/components/tools/ToolsGallery.astro";
+import { getPostType } from "@/helpers";
+import { CategoriesSchema, ToolsSchema } from "@/types";
+import { getLangFromUrl, useTranslations } from "@/i18n/utils";
+
+const t = useTranslations(getLangFromUrl(Astro.url));
+
+//* SSR: a tool published in WordPress shows up without a new build
+export const prerender = false;
+
+const [toolsJson, categoriesJson] = await Promise.all([
+  getPostType("tool"),
+  getPostType("tool_category", "&hide_empty=true"),
+]);
+const tools = ToolsSchema.parse(toolsJson);
+const categories = CategoriesSchema.parse(categoriesJson);
+---
+
+<Layout title={t("toolsPage.title")} description={t("toolsPage.text")}>
+  <ToolsGallery tools={tools} categories={categories} />
+</Layout>

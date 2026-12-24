@@ -1,0 +1,34 @@
+---
+import Layout from "@/layouts/Layout.astro";
+import ToolsGallery from "@/components/tools/ToolsGallery.astro";
+import { getPostType, toPlainText } from "@/helpers";
+import { CategoriesSchema, ToolsSchema } from "@/types";
+import { getLangFromUrl, useTranslations } from "@/i18n/utils";
+
+const t = useTranslations(getLangFromUrl(Astro.url));
+
+//* SSR: /tools/category/ai-agents, /tools/category/frontend-motion…
+export const prerender = false;
+
+const { slug } = Astro.params;
+
+const [toolsJson, categoriesJson] = await Promise.all([
+  getPostType("tool"),
+  getPostType("tool_category", "&hide_empty=true"),
+]);
+const tools = ToolsSchema.parse(toolsJson);
+const categories = CategoriesSchema.parse(categoriesJson);
+
+// Unknown or empty category → 404
+const current = categories.find((category) => category.slug === slug);
+if (!current) return Astro.redirect("/404");
+
+const name = toPlainText(current.name);
+---
+
+<Layout
+  title={`${name} · ${t("toolsPage.title")}`}
+  description={`${name}: ${t("toolsPage.text")}`}
+>
+  <ToolsGallery tools={tools} categories={categories} current={current} />
+</Layout>
