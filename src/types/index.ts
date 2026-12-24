@@ -319,3 +319,57 @@ export const ContactPageSchema = BaseWPSchema.extend({
 });
 
 export type Marker = z.infer<typeof MarkerSchema>;
+
+//* Tool CPT (ACF + featured_images → logo + tool_category_details)
+const ToolPricingSchema = z
+    .enum(["free", "open_source", "freemium", "paid"])
+    .catch("free");
+
+export type ToolPricing = z.infer<typeof ToolPricingSchema>;
+
+function extractDomain(url: string): string {
+    try {
+        return new URL(url).hostname.replace(/^www\./, "");
+    } catch {
+        return "";
+    }
+}
+
+const ToolSchema = BaseWPSchema.pick({
+    id: true,
+    slug: true,
+    title: true,
+})
+    .extend({
+        featured_images: FeaturedImagesSchema.nullable().catch(null), // no logo → false → null
+        acf: z.object({
+            tool_url: z.string().catch(""),
+            description: z.string().catch(""),
+            pricing: ToolPricingSchema,
+            is_own: z.boolean().catch(false),
+            repo_url: z.string().catch(""),
+            related_url: z.string().catch(""),
+            related_label: z.string().catch(""),
+        }),
+        tool_category_details: z.array(TermSchema).catch([]),
+    })
+    .transform(({ id, slug, title, featured_images, acf, tool_category_details }) => ({
+        id,
+        slug,
+        name: title.rendered,
+        domain: extractDomain(acf.tool_url),
+        url: acf.tool_url,
+        description: acf.description,
+        pricing: acf.pricing,
+        isOwn: acf.is_own,
+        repoUrl: acf.repo_url,
+        relatedUrl: acf.related_url,
+        relatedLabel: acf.related_label,
+        logo: featured_images?.medium ?? featured_images?.thumbnail ?? featured_images?.full ?? null,
+        category: tool_category_details[0]?.name ?? "",
+        categorySlugs: tool_category_details.map((term) => term.slug),
+    }));
+
+export const ToolsSchema = z.array(ToolSchema);
+
+export type Tool = z.infer<typeof ToolSchema>;
