@@ -88,7 +88,7 @@ const getCount = (key: (typeof resourceLinks)[number]["key"]) => {
                 >
                   <span
                     aria-hidden="true"
-                    class="grid size-9 shrink-0 place-items-center rounded-lg border border-neutral-300 bg-neutral-300 text-lg text-white transition-colors group-hover:border-neutral-500 group-hover:bg-neutral-500 dark:border-white/10 dark:bg-white/10 dark:text-white/80 dark:group-hover:border-primary-500 dark:group-hover:bg-primary-500 dark:group-hover:text-white"
+                    class="grid size-9 shrink-0 place-items-center rounded-lg border border-neutral-300 bg-neutral-300 text-lg text-white transition-colors group-hover:border-neutral-500 group-hover:bg-neutral-500 dark:border-white/10 dark:bg-white/10 dark:text-white/80 dark:group-hover:border-primary-500 dark:group-hover:bg-primary-500 dark:group-hover:text-neutral-500"
                   >
                     <i class={item.icon} />
                   </span>
@@ -119,10 +119,10 @@ const getCount = (key: (typeof resourceLinks)[number]["key"]) => {
                   <span
                     aria-hidden="true"
                     class:list={[
-                      "grid size-9 shrink-0 place-items-center rounded-lg border text-lg text-white transition-colors",
+                      "grid size-9 shrink-0 place-items-center rounded-lg border text-lg transition-colors",
                       active
-                        ? "border-primary-500 bg-primary-500"
-                        : "border-neutral-500 bg-neutral-500 group-hover:border-primary-500 group-hover:bg-primary-500 dark:border-white/12 dark:bg-white/10 dark:group-hover:border-primary-500 dark:group-hover:bg-primary-500",
+                        ? "border-primary-500 bg-primary-500 text-neutral-500"
+                        : "border-neutral-500 bg-neutral-500 text-white group-hover:border-primary-500 group-hover:bg-primary-500 group-hover:text-neutral-500 dark:border-white/12 dark:bg-white/10 dark:text-white dark:group-hover:border-primary-500 dark:group-hover:bg-primary-500 dark:group-hover:text-neutral-500",
                     ]}
                   >
                     <i class={item.icon} />
@@ -198,7 +198,7 @@ const getCount = (key: (typeof resourceLinks)[number]["key"]) => {
           }
         </div>
 
-        <!-- Preview: Tools (4 clean visual logo tiles — zero text wrapping, zero height jump) -->
+        <!-- Preview: Tools (8 clean visual logo tiles 4×2 — zero text wrapping, zero height jump) -->
         <div data-preview-card="tools" class="preview-card flex h-full flex-col">
           <a
             href="/tools"
@@ -206,7 +206,7 @@ const getCount = (key: (typeof resourceLinks)[number]["key"]) => {
           >
             <div class="grid grid-cols-4 gap-2 pt-1">
               {
-                resources.sampleTools.slice(0, 4).map((tool) => (
+                resources.sampleTools.slice(0, 8).map((tool) => (
                   <div
                     title={tool.name}
                     class="grid aspect-square place-items-center rounded-xl border border-neutral-500/10 bg-surface-light/90 p-2 dark:border-white/10 dark:bg-white/8"

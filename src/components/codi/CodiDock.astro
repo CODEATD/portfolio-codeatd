@@ -171,7 +171,7 @@ const tooltipClass =
         {t("floating.unmuteCodi")}
       </button>
 
-      <!-- Trigger button: Codi face (dark circle + golden ring, × when open) -->
+      <!-- Trigger button: Codi face (light: yellow circle + dark body; dark: dark circle + golden ring, × when open) -->
       <button
         type="button"
         data-radial-trigger
@@ -179,12 +179,12 @@ const tooltipClass =
         data-label-close={t("floating.close")}
         aria-expanded="false"
         aria-label={t("floating.open")}
-        class="group relative -mt-14 grid size-14 cursor-pointer place-items-center rounded-full border-2 border-primary-500 bg-surface-dark text-primary-500 shadow-lg shadow-black/30 transition-transform duration-200 hover:scale-105 active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-500"
+        class="group relative -mt-14 grid size-14 cursor-pointer place-items-center rounded-full border-2 border-neutral-500 bg-primary-500 text-neutral-500 shadow-lg shadow-black/20 transition-transform duration-200 hover:scale-105 active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-500 dark:border-primary-500 dark:bg-surface-dark dark:text-primary-500 dark:shadow-black/30"
       >
         <span
           data-music-ring
           aria-hidden="true"
-          class="pointer-events-none absolute -inset-0.5 rounded-full border-2 border-primary-500 opacity-0"
+          class="pointer-events-none absolute -inset-0.5 rounded-full border-2 border-neutral-500 opacity-0 dark:border-primary-500"
         ></span>
 
         <CodiFace />

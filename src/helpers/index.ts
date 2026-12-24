@@ -92,7 +92,7 @@ export async function getResourcesSummary() {
     try {
         const [postsRes, toolsRes] = await Promise.all([
             fetch(`${import.meta.env.API_URL}/posts?per_page=1&_fields=slug,title,featured_media,featured_images`),
-            fetch(`${import.meta.env.API_URL}/tool?per_page=4&_fields=title,featured_media,featured_images`),
+            fetch(`${import.meta.env.API_URL}/tool?per_page=8&_fields=title,featured_media,featured_images`),
         ]);
 
         const posts = postsRes.ok ? await postsRes.json() : [];
