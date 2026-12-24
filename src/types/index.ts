@@ -373,3 +373,35 @@ const ToolSchema = BaseWPSchema.pick({
 export const ToolsSchema = z.array(ToolSchema);
 
 export type Tool = z.infer<typeof ToolSchema>;
+
+//* Lightweight summary for Header "Recursos" dropdown
+const SummaryPostSchema = z
+    .object({
+        slug: z.string(),
+        title: z.object({ rendered: z.string() }),
+        featured_images: FeaturedImagesSchema.nullable().catch(null),
+    })
+    .transform(({ slug, title, featured_images }) => ({
+        slug,
+        title: toPlainText(title.rendered),
+        image: featured_images?.medium ?? featured_images?.thumbnail ?? null,
+    }));
+
+const SummaryToolSchema = z
+    .object({
+        title: z.object({ rendered: z.string() }),
+        featured_images: FeaturedImagesSchema.nullable().catch(null),
+    })
+    .transform(({ title, featured_images }) => ({
+        name: toPlainText(title.rendered),
+        logo: featured_images?.thumbnail ?? featured_images?.medium ?? null,
+    }));
+
+export const ResourcesSummarySchema = z.object({
+    postsCount: z.number().catch(0),
+    toolsCount: z.number().catch(0),
+    latestPost: SummaryPostSchema.nullable().catch(null),
+    sampleTools: z.array(SummaryToolSchema).catch([]),
+});
+
+export type ResourcesSummary = z.infer<typeof ResourcesSummarySchema>;
