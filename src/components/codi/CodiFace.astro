@@ -20,7 +20,7 @@
   <!-- Eyes group shifts smoothly toward the pointer via --look-x / --look-y -->
   <g class="codi-eyes-track">
     <!-- 1. Neutral (blinks with CSS) -->
-    <g class="codi-expr codi-expr-neutral text-[#fef8e8]">
+    <g class="codi-expr codi-expr-neutral text-neutral-500 dark:text-[#fef8e8]">
       <g class="codi-eyes-blink">
         <ellipse cx="-7" cy="0" rx="2.5" ry="4.3" fill="currentColor" />
         <ellipse cx="7" cy="0" rx="2.5" ry="4.3" fill="currentColor" />
@@ -28,7 +28,7 @@
     </g>
 
     <!-- 2. Feliz (hover / greeting) -->
-    <g class="codi-expr codi-expr-feliz text-[#fef8e8]">
+    <g class="codi-expr codi-expr-feliz text-neutral-500 dark:text-[#fef8e8]">
       <path
         d="M-11 3 Q-7 -5 -3 3 M3 3 Q7 -5 11 3"
         fill="none"
@@ -39,12 +39,12 @@
     </g>
 
     <!-- 3. Cool (music playing) -->
-    <g class="codi-expr codi-expr-cool text-[#fef8e8]">
+    <g class="codi-expr codi-expr-cool text-neutral-500 dark:text-[#fef8e8]">
       <rect x="-13" y="-4" width="26" height="6" rx="2" fill="currentColor" />
     </g>
 
     <!-- 4. Guiño (action click) -->
-    <g class="codi-expr codi-expr-guino text-[#fef8e8]">
+    <g class="codi-expr codi-expr-guino text-neutral-500 dark:text-[#fef8e8]">
       <ellipse cx="-7" cy="0" rx="2.5" ry="4.3" fill="currentColor" />
       <path
         d="M4 5 L10 -5"
@@ -56,7 +56,7 @@
     </g>
 
     <!-- 5. Dormido (idle) -->
-    <g class="codi-expr codi-expr-dormido text-[#fef8e8]">
+    <g class="codi-expr codi-expr-dormido text-neutral-500 dark:text-[#fef8e8]">
       <path
         d="M-11 2 L-3 2 M3 2 L11 2"
         fill="none"
@@ -65,7 +65,7 @@
         stroke-linecap="round"
       />
       <path
-        class="codi-z text-[#f6d365]"
+        class="codi-z text-neutral-500 dark:text-[#f6d365]"
         d="M8 -11 L12 -11 L8 -7 L12 -7"
         fill="none"
         stroke="currentColor"
@@ -77,13 +77,13 @@
 
     <!-- 6. Cargando (ClientRouter navigation) -->
     <g class="codi-expr codi-expr-cargando">
-      <circle class="codi-dot" cx="-8" cy="0" r="2.2" fill="#fef8e8" />
-      <circle class="codi-dot" style="animation-delay:0.15s" cx="0" cy="0" r="2.2" fill="#f6d365" />
-      <circle class="codi-dot" style="animation-delay:0.3s" cx="8" cy="0" r="2.2" fill="#ab8612" />
+      <circle class="codi-dot fill-neutral-500 dark:fill-[#fef8e8]" cx="-8" cy="0" r="2.2" />
+      <circle class="codi-dot fill-neutral-400 dark:fill-[#f6d365]" style="animation-delay:0.15s" cx="0" cy="0" r="2.2" />
+      <circle class="codi-dot fill-neutral-300 dark:fill-[#ab8612]" style="animation-delay:0.3s" cx="8" cy="0" r="2.2" />
     </g>
 
     <!-- 7. XD (rapid clicks) -->
-    <g class="codi-expr codi-expr-xd text-[#fef8e8]">
+    <g class="codi-expr codi-expr-xd text-neutral-500 dark:text-[#fef8e8]">
       <path
         d="M-11 -4 L-4 0 L-11 4 M11 -4 L4 0 L11 4"
         fill="none"
@@ -95,7 +95,7 @@
     </g>
 
     <!-- 8. Wow (copy, music on, easter egg) -->
-    <g class="codi-expr codi-expr-wow text-[#fef8e8]">
+    <g class="codi-expr codi-expr-wow text-neutral-500 dark:text-[#fef8e8]">
       <g transform="translate(-7,0)">
         <path class="codi-spark" d="M0 -5 L1.2 -1.2 L5 0 L1.2 1.2 L0 5 L-1.2 1.2 L-5 0 L-1.2 -1.2 Z" fill="currentColor" />
       </g>
@@ -106,22 +106,22 @@
 
     <!-- 9. Glitch (/404) -->
     <g class="codi-expr codi-expr-glitch">
-      <g class="codi-glitch-layer">
-        <ellipse cx="-7" cy="0" rx="2.5" ry="4.3" fill="#f6d365" />
-        <ellipse cx="7" cy="0" rx="2.5" ry="4.3" fill="#f6d365" />
+      <g class="codi-glitch-layer fill-white dark:fill-[#f6d365]">
+        <ellipse cx="-7" cy="0" rx="2.5" ry="4.3" />
+        <ellipse cx="7" cy="0" rx="2.5" ry="4.3" />
       </g>
-      <ellipse cx="-7" cy="0" rx="2.5" ry="4.3" fill="#fef8e8" />
-      <ellipse cx="7" cy="0" rx="2.5" ry="4.3" fill="#fef8e8" />
+      <ellipse cx="-7" cy="0" rx="2.5" ry="4.3" class="fill-neutral-500 dark:fill-[#fef8e8]" />
+      <ellipse cx="7" cy="0" rx="2.5" ry="4.3" class="fill-neutral-500 dark:fill-[#fef8e8]" />
     </g>
 
     <!-- 10. Sorpresa (tab return) -->
-    <g class="codi-expr codi-expr-sorpresa text-[#fef8e8]">
+    <g class="codi-expr codi-expr-sorpresa text-neutral-500 dark:text-[#fef8e8]">
       <circle cx="-7" cy="0" r="3.9" fill="currentColor" />
       <circle cx="7" cy="0" r="3.9" fill="currentColor" />
     </g>
 
     <!-- 11. Éxito / Tests ok -->
-    <g class="codi-expr codi-expr-exito text-[#fef8e8]">
+    <g class="codi-expr codi-expr-exito text-neutral-500 dark:text-[#fef8e8]">
       <path
         d="M-11 0 L-8 3 L-3 -3 M3 0 L6 3 L11 -3"
         fill="none"

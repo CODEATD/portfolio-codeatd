@@ -1,5 +1,13 @@
 ---
+import type { ResourcesSummary } from "@/types";
 import { navLinks } from "@/config/site-config";
+import ResourcesDropdown from "@/components/header/ResourcesDropdown.astro";
+
+interface Props {
+  resources: ResourcesSummary;
+}
+
+const { resources } = Astro.props;
 
 const currentPath = Astro.url.pathname;
 const isActive = (href: string) => {
@@ -27,4 +35,6 @@ const getLinkClasses = (href: string) => {
       </a>
     ))
   }
+
+  <ResourcesDropdown resources={resources} />
 </nav>

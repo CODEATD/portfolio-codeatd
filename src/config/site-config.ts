@@ -17,8 +17,21 @@ export const navLinks = [
   { name: "Sobre mí", href: "/#about" },
   { name: "Experiencia", href: "/#experience" },
   { name: "Proyectos", href: "/projects" },
-  { name: "Blog", href: "/blog" },
-  { name: "Contacto", href: "/contact" },
+] as const;
+
+export const resourceLinks = [
+  {
+    key: "blog",
+    name: "Blog",
+    href: "/blog",
+    icon: "ri-article-line",
+  },
+  {
+    key: "tools",
+    name: "Herramientas",
+    href: "/tools",
+    icon: "ri-tools-line",
+  },
 ] as const;
 
 export const footerNavCol1 = [

@@ -14,6 +14,7 @@ const { options } = Astro.props;
 
 const whatsapp = options.social_links.find((link) => /whatsapp/i.test(link.name));
 const linkedin = options.social_links.find((link) => /linkedin/i.test(link.name));
+const instagram = options.social_links.find((link) => /instagram/i.test(link.name));
 
 type RadialItem =
   | { kind: "music"; src: string; tooltip: string; labelOn: string; labelOff: string }
@@ -64,6 +65,17 @@ const items: RadialItem[] = [
         },
       ]
     : []),
+  ...(instagram
+    ? [
+        {
+          kind: "link" as const,
+          href: instagram.url,
+          tooltip: t("floating.instagram"),
+          label: t("floating.instagramLabel"),
+          icon: instagram.icon,
+        },
+      ]
+    : []),
 ];
 
 const itemClass =
@@ -83,6 +95,21 @@ const tooltipClass =
       class="fixed right-5 bottom-5 z-40 sm:right-7 sm:bottom-7"
     >
       <CodiBubble />
+
+      <!-- Contextual scroll-to-top satellite (1-click, appears only after scrolling past threshold) -->
+      <button
+        type="button"
+        data-codi-scroll-top
+        inert
+        aria-hidden="true"
+        aria-label={t("floating.scrollTop")}
+        class="codi-scroll-top group/item pointer-events-none absolute right-2 bottom-17 grid size-10 cursor-pointer place-items-center rounded-full border border-bor-light bg-surface-light/95 text-neutral-500 shadow-lg backdrop-blur-sm transition-all duration-200 hover:border-primary-500 hover:bg-primary-500 hover:text-neutral-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-500 dark:border-neutral-400 dark:bg-surface-dark/95 dark:text-white dark:hover:border-primary-500 dark:hover:bg-primary-500 dark:hover:text-neutral-500"
+      >
+        <i class="ri-arrow-up-line text-lg" aria-hidden="true" />
+        <span aria-hidden="true" class={tooltipClass}>
+          {t("floating.scrollTop")}
+        </span>
+      </button>
 
       <!-- Radial actions (inert while closed so keyboard Tab skips them) -->
       <div data-radial-items inert aria-hidden="true" class="pointer-events-none relative size-14">
@@ -144,7 +171,7 @@ const tooltipClass =
         {t("floating.unmuteCodi")}
       </button>
 
-      <!-- Trigger button: Codi face (dark circle + golden ring, × when open) -->
+      <!-- Trigger button: Codi face (light: yellow circle + dark body; dark: dark circle + golden ring, × when open) -->
       <button
         type="button"
         data-radial-trigger
@@ -152,12 +179,12 @@ const tooltipClass =
         data-label-close={t("floating.close")}
         aria-expanded="false"
         aria-label={t("floating.open")}
-        class="group relative -mt-14 grid size-14 cursor-pointer place-items-center rounded-full border-2 border-primary-500 bg-surface-dark text-primary-500 shadow-lg shadow-black/30 transition-transform duration-200 hover:scale-105 active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-500"
+        class="group relative -mt-14 grid size-14 cursor-pointer place-items-center rounded-full border-2 border-neutral-500 bg-primary-500 text-neutral-500 shadow-lg shadow-black/20 transition-transform duration-200 hover:scale-105 active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-500 dark:border-primary-500 dark:bg-surface-dark dark:text-primary-500 dark:shadow-black/30"
       >
         <span
           data-music-ring
           aria-hidden="true"
-          class="pointer-events-none absolute -inset-0.5 rounded-full border-2 border-primary-500 opacity-0"
+          class="pointer-events-none absolute -inset-0.5 rounded-full border-2 border-neutral-500 opacity-0 dark:border-primary-500"
         ></span>
 
         <CodiFace />
@@ -187,6 +214,26 @@ const tooltipClass =
     cursor: pointer;
   }
 
+  .codi-scroll-top {
+    opacity: 0;
+    transform: translateY(8px) scale(0.92);
+  }
+
+  [data-codi-dock][data-scrolled="true"]:not([data-open="true"]) .codi-scroll-top {
+    opacity: 1;
+    pointer-events: auto;
+    transform: translateY(0) scale(1);
+  }
+
+  /* On mobile (< 640px), Codi's bubble appears above Codi (bottom-17) — hide scroll-top while bubble is visible */
+  @media (max-width: 639px) {
+    [data-codi-dock]:has([data-codi-bubble][data-visible="true"]) .codi-scroll-top {
+      opacity: 0 !important;
+      pointer-events: none !important;
+      transform: translateY(8px) scale(0.92) !important;
+    }
+  }
+
   @media (prefers-reduced-motion: reduce) {
     [data-music-ring] {
       animation: none !important;
@@ -209,12 +256,15 @@ const tooltipClass =
     const trigger = root.querySelector<HTMLButtonElement>("[data-radial-trigger]");
     const container = root.querySelector<HTMLElement>("[data-radial-items]");
     const unmuteBtn = root.querySelector<HTMLButtonElement>("[data-codi-unmute]");
+    const scrollTopBtn = root.querySelector<HTMLButtonElement>("[data-codi-scroll-top]");
     const items = Array.from(root.querySelectorAll<HTMLElement>(".radial-item"));
     if (!trigger || !container || items.length === 0) return;
 
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
     let open = false;
+    let lastScrollY = window.scrollY;
+    let scrolled = false;
     let playing = false;
     let hovering = false;
     let loading = false;
@@ -263,8 +313,41 @@ const tooltipClass =
       }, CODI_CONFIG.sleepAfter);
     }
 
+    function syncScrollTopInteractivity() {
+      if (!scrollTopBtn) return;
+      if (scrolled && !open) {
+        scrollTopBtn.removeAttribute("inert");
+        scrollTopBtn.setAttribute("aria-hidden", "false");
+      } else {
+        scrollTopBtn.setAttribute("inert", "");
+        scrollTopBtn.setAttribute("aria-hidden", "true");
+      }
+    }
+
+    function setScrollTopVisible(next: boolean) {
+      if (next === scrolled) return;
+      scrolled = next;
+      root!.dataset.scrolled = String(scrolled);
+      syncScrollTopInteractivity();
+    }
+
+    function syncScrollTop() {
+      const y = window.scrollY;
+      if (y <= CODI_CONFIG.scrollTopThreshold) {
+        lastScrollY = y;
+        setScrollTopVisible(false);
+        return;
+      }
+      const delta = y - lastScrollY;
+      if (Math.abs(delta) < 8) return;
+      lastScrollY = y;
+      // Show ONLY when the user scrolls upward (delta < 0), hide when scrolling down
+      setScrollTopVisible(delta < 0);
+    }
+
     gsap.set(items, { x: 0, y: 0, scale: 0.4, autoAlpha: 0 });
     syncFace();
+    syncScrollTop();
     resetIdle();
 
     function setOpen(next: boolean) {
@@ -273,6 +356,7 @@ const tooltipClass =
       root!.dataset.open = String(open);
       trigger!.setAttribute("aria-expanded", String(open));
       trigger!.setAttribute("aria-label", open ? trigger!.dataset.labelClose! : trigger!.dataset.labelOpen!);
+      syncScrollTopInteractivity();
       resetIdle();
 
       if (open) {
@@ -324,6 +408,13 @@ const tooltipClass =
       brain?.say({ face: "feliz", text: "¡Aquí estoy de vuelta!" }, 3, true);
     });
 
+    scrollTopBtn?.addEventListener("click", () => {
+      window.scrollTo({ top: 0, behavior: reduced ? "auto" : "smooth" });
+      setScrollTopVisible(false);
+      flashFace("feliz", 900);
+      resetIdle();
+    });
+
     trigger.addEventListener("click", () => {
       const now = Date.now();
       clickTimes = [...clickTimes.filter((t) => now - t < CODI_CONFIG.cooldowns.rapidClick), now];
@@ -347,6 +438,7 @@ const tooltipClass =
     ["mousemove", "scroll", "keydown", "pointerdown"].forEach((ev) => {
       window.addEventListener(ev, resetIdle, { passive: true });
     });
+    window.addEventListener("scroll", syncScrollTop, { passive: true });
 
     document.addEventListener("astro:before-preparation", () => {
       loading = true;
@@ -355,6 +447,8 @@ const tooltipClass =
     document.addEventListener("astro:after-swap", () => {
       loading = false;
       syncFace();
+      lastScrollY = window.scrollY;
+      setScrollTopVisible(false);
       brain?.onNavigate();
     });
 

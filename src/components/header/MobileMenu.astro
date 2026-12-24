@@ -1,11 +1,20 @@
 ---
-import { navLinks } from "@/config/site-config";
+import type { ResourcesSummary } from "@/types";
+import { navLinks, resourceLinks } from "@/config/site-config";
 import LogoBlack from "@/assets/logos/logo_text_black.svg";
 import LogoWhite from "@/assets/logos/logo_text_white.svg";
 import { getLangFromUrl, useTranslations } from "@/i18n/utils";
 
+interface Props {
+  resources: ResourcesSummary;
+}
+
+const { resources } = Astro.props;
 const t = useTranslations(getLangFromUrl(Astro.url));
 
+const getCount = (key: (typeof resourceLinks)[number]["key"]) => {
+  return key === "blog" ? resources.postsCount : resources.toolsCount;
+};
 ---
 
 <div
@@ -53,6 +62,52 @@ const t = useTranslations(getLangFromUrl(Astro.url));
         </a>
       ))
     }
+
+    <div class="w-full" data-mobile-group data-open="false">
+      <button
+        type="button"
+        data-mobile-group-toggle
+        aria-expanded="false"
+        aria-controls="mobile-resources-panel"
+        class="menu-link-split inline-flex cursor-pointer items-center gap-2.5"
+      >
+        <span>{t("nav.resources")}</span>
+        <i
+          class="ri-arrow-down-s-line mobile-group-chevron text-2xl sm:text-3xl leading-none transition-transform duration-300"
+          aria-hidden="true"
+        />
+      </button>
+
+      <div
+        id="mobile-resources-panel"
+        data-mobile-group-panel
+        class="mobile-group-panel grid grid-rows-[0fr] opacity-0 transition-[grid-template-rows,opacity] duration-300 ease-out"
+      >
+        <div class="overflow-hidden">
+          <div class="mt-2 ml-3 flex flex-col items-start gap-2 border-l-2 border-bor-light pl-4 pb-1 dark:border-neutral-400">
+            {
+              resourceLinks.map((item) => {
+                const count = getCount(item.key);
+                return (
+                  <a
+                    href={item.href}
+                    class="link-split mobile-nav-link group inline-flex items-center gap-3 px-3 py-1 font-heading text-xl sm:text-2xl font-bold text-neutral-600 transition-colors duration-300 hover:text-black dark:text-white dark:hover:text-black"
+                  >
+                    <i class={`${item.icon} text-lg sm:text-xl`} aria-hidden="true" />
+                    <span>{item.name}</span>
+                    {count > 0 && (
+                      <span class="rounded-full border border-neutral-500/20 px-2 py-0.5 font-mono text-xs font-semibold text-neutral-400 transition-colors duration-300 group-hover:border-black/25 group-hover:text-black dark:border-white/20 dark:text-neutral-200 dark:group-hover:border-black/25 dark:group-hover:text-black">
+                        {count}
+                      </span>
+                    )}
+                  </a>
+                );
+              })
+            }
+          </div>
+        </div>
+      </div>
+    </div>
   </nav>
 
   <div class="flex flex-col items-start gap-4 pb-2 w-full relative z-10">
@@ -121,6 +176,22 @@ const t = useTranslations(getLangFromUrl(Astro.url));
     document
       .querySelectorAll(".mobile-nav-link")
       .forEach((link) => link.addEventListener("click", closeMenu));
+
+    const group = mobileDrawer.querySelector<HTMLElement>("[data-mobile-group]");
+    const groupToggle = mobileDrawer.querySelector<HTMLButtonElement>("[data-mobile-group-toggle]");
+    const groupPanel = mobileDrawer.querySelector<HTMLElement>("[data-mobile-group-panel]");
+    const groupChevron = groupToggle?.querySelector<HTMLElement>(".mobile-group-chevron");
+
+    groupToggle?.addEventListener("click", () => {
+      const nextOpen = group?.dataset.open !== "true";
+      if (group) group.dataset.open = String(nextOpen);
+      groupToggle.setAttribute("aria-expanded", String(nextOpen));
+      groupPanel?.classList.toggle("grid-rows-[1fr]", nextOpen);
+      groupPanel?.classList.toggle("grid-rows-[0fr]", !nextOpen);
+      groupPanel?.classList.toggle("opacity-100", nextOpen);
+      groupPanel?.classList.toggle("opacity-0", !nextOpen);
+      groupChevron?.classList.toggle("rotate-180", nextOpen);
+    });
 
     // Swipe Down to Dismiss
     let startY = 0;

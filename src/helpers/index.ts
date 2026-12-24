@@ -85,3 +85,26 @@ export function getReadingTime(html: string) {
     const words = toPlainText(html).split(" ").filter(Boolean).length;
     return Math.max(1, Math.round(words / 200));
 }
+
+//* Lightweight summary for Header "Recursos" dropdown (counts + latest post + 4 tool logos)
+export async function getResourcesSummary() {
+    const empty = { postsCount: 0, toolsCount: 0, latestPost: null, sampleTools: [] };
+    try {
+        const [postsRes, toolsRes] = await Promise.all([
+            fetch(`${import.meta.env.API_URL}/posts?per_page=1&_fields=slug,title,featured_media,featured_images`),
+            fetch(`${import.meta.env.API_URL}/tool?per_page=8&_fields=title,featured_media,featured_images`),
+        ]);
+
+        const posts = postsRes.ok ? await postsRes.json() : [];
+        const tools = toolsRes.ok ? await toolsRes.json() : [];
+
+        return {
+            postsCount: Number(postsRes.headers.get("X-WP-Total") ?? posts.length ?? 0),
+            toolsCount: Number(toolsRes.headers.get("X-WP-Total") ?? tools.length ?? 0),
+            latestPost: Array.isArray(posts) && posts[0] ? posts[0] : null,
+            sampleTools: Array.isArray(tools) ? tools : [],
+        };
+    } catch {
+        return empty;
+    }
+}
