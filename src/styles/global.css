@@ -64,12 +64,15 @@
     }
   }
 
-  /* Page hero grid: moves one cell diagonally, so the loop has no jump */
+  /* Page hero grid: moves one cell diagonally on GPU layer, zero loop jump or flicker */
   --animate-grid-drift: grid-drift 24s linear infinite;
 
   @keyframes grid-drift {
+    from {
+      transform: translate3d(0, 0, 0);
+    }
     to {
-      transform: translate(var(--grid-size), var(--grid-size));
+      transform: translate3d(var(--grid-size), var(--grid-size), 0);
     }
   }
 }
@@ -212,9 +215,11 @@
   --grid-size: 56px;
   --grid-color: color-mix(in oklab, var(--color-neutral-500) 7%, transparent);
   background-image:
-    linear-gradient(to right, var(--grid-color) 1px, transparent 1px),
-    linear-gradient(to bottom, var(--grid-color) 1px, transparent 1px);
+    linear-gradient(to right, var(--grid-color) 0, var(--grid-color) 1px, transparent 1.5px),
+    linear-gradient(to bottom, var(--grid-color) 0, var(--grid-color) 1px, transparent 1.5px);
   background-size: var(--grid-size) var(--grid-size);
+  will-change: transform;
+  backface-visibility: hidden;
 
   &:where(.dark, .dark *) {
     --grid-color: color-mix(in oklab, white 9%, transparent);
