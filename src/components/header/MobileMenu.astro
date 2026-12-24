@@ -1,11 +1,22 @@
 ---
-import { navLinks } from "@/config/site-config";
+import type { ResourcesSummary } from "@/types";
+import { navLinks, resourceLinks } from "@/config/site-config";
 import LogoBlack from "@/assets/logos/logo_text_black.svg";
 import LogoWhite from "@/assets/logos/logo_text_white.svg";
 import { getLangFromUrl, useTranslations } from "@/i18n/utils";
 
+interface Props {
+  resources: ResourcesSummary;
+}
+
+const { resources } = Astro.props;
 const t = useTranslations(getLangFromUrl(Astro.url));
 
+const getCount = (key: (typeof resourceLinks)[number]["key"]) => {
+  if (key === "blog") return resources.postsCount;
+  if (key === "tools") return resources.toolsCount;
+  return null;
+};
 ---
 
 <div
@@ -53,6 +64,52 @@ const t = useTranslations(getLangFromUrl(Astro.url));
         </a>
       ))
     }
+
+    <div class="mt-2 w-full border-t border-bor-light pt-3 dark:border-neutral-400">
+      <button
+        type="button"
+        data-mobile-group-toggle
+        aria-expanded="true"
+        class="flex w-full cursor-pointer items-center justify-between py-1 font-heading text-2xl font-bold text-neutral-500 dark:text-white"
+      >
+        <span>{t("nav.resources")}</span>
+        <i class="ri-arrow-down-s-line text-2xl transition-transform duration-200 rotate-180" aria-hidden="true" />
+      </button>
+
+      <div data-mobile-group-panel class="mt-2 flex flex-col gap-1.5 border-l-2 border-bor-light pl-4 dark:border-neutral-400">
+        {
+          resourceLinks.map((item) => {
+            const count = getCount(item.key);
+            return item.soon ? (
+              <div class="flex items-center justify-between rounded-xl px-2.5 py-2 text-base font-semibold text-neutral-300 dark:text-neutral-200">
+                <span class="inline-flex items-center gap-2.5">
+                  <i class={item.icon} aria-hidden="true" />
+                  <span>{item.name}</span>
+                </span>
+                <span class="rounded-full border border-bor-light px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider dark:border-neutral-400">
+                  {t("nav.soon")}
+                </span>
+              </div>
+            ) : (
+              <a
+                href={item.href}
+                class="mobile-nav-link flex items-center justify-between rounded-xl px-2.5 py-2 text-base font-semibold text-neutral-500 transition-colors hover:bg-primary-500/10 hover:text-primary-600 dark:text-white dark:hover:text-primary-400"
+              >
+                <span class="inline-flex items-center gap-2.5">
+                  <i class={item.icon} aria-hidden="true" />
+                  <span>{item.name}</span>
+                </span>
+                {count !== null && count > 0 && (
+                  <span class="rounded-full border border-bor-light px-2 py-0.5 font-mono text-xs text-neutral-300 dark:border-neutral-400 dark:text-neutral-100">
+                    {count}
+                  </span>
+                )}
+              </a>
+            );
+          })
+        }
+      </div>
+    </div>
   </nav>
 
   <div class="flex flex-col items-start gap-4 pb-2 w-full relative z-10">
@@ -121,6 +178,17 @@ const t = useTranslations(getLangFromUrl(Astro.url));
     document
       .querySelectorAll(".mobile-nav-link")
       .forEach((link) => link.addEventListener("click", closeMenu));
+
+    const groupToggle = mobileDrawer.querySelector<HTMLButtonElement>("[data-mobile-group-toggle]");
+    const groupPanel = mobileDrawer.querySelector<HTMLElement>("[data-mobile-group-panel]");
+    const groupChevron = groupToggle?.querySelector<HTMLElement>("i");
+
+    groupToggle?.addEventListener("click", () => {
+      const expanded = groupToggle.getAttribute("aria-expanded") === "true";
+      groupToggle.setAttribute("aria-expanded", String(!expanded));
+      groupPanel?.classList.toggle("hidden", expanded);
+      groupChevron?.classList.toggle("rotate-180", !expanded);
+    });
 
     // Swipe Down to Dismiss
     let startY = 0;
