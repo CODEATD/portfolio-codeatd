@@ -18,8 +18,13 @@ const t = useTranslations(getLangFromUrl(Astro.url));
 <header
   transition:name="site-header"
   transition:animate="none"
-  class="w-full sticky top-0 z-40 border-b border-bor-light/80 bg-surface-light/80 backdrop-blur-xl backdrop-saturate-150 transition-colors duration-300 dark:border-white/8 dark:bg-surface-dark/75"
+  class="w-full sticky top-0 z-40 border-b border-bor-light/80 transition-colors duration-300 dark:border-white/8"
 >
+  <!-- Sibling backdrop layer so <header> is NOT a Backdrop Root and child dropdowns can truly blur page content -->
+  <div
+    aria-hidden="true"
+    class="pointer-events-none absolute inset-0 -z-10 bg-surface-light/82 backdrop-blur-xl backdrop-saturate-150 transition-colors duration-300 dark:bg-surface-dark/78"
+  />
   <div
     class="max-w-7xl mx-auto px-4 py-3 md:px-8 flex items-center justify-between"
   >
