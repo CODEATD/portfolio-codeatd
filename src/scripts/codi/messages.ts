@@ -39,6 +39,10 @@ export const CODI_MESSAGES = {
       face: "guino",
       text: "Apuntes técnicos, código real y cero relleno.",
     },
+    "/tools": {
+      face: "cool",
+      text: "Las herramientas que sí usamos. Cero relleno ni enlaces patrocinados.",
+    },
     "/contact": {
       face: "feliz",
       text: "¿Tienes una idea? Escribe aquí o abre mi menú para WhatsApp.",

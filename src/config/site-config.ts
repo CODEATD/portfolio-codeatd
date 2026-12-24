@@ -29,6 +29,7 @@ export const footerNavCol1 = [
 
 export const footerNavCol2 = [
   { name: "Experiencia", href: "/#experience" },
+  { name: "Herramientas", href: "/tools" },
   { name: "Contacto", href: "/contact" },
 ] as const;
 
