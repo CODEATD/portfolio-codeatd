@@ -15,7 +15,8 @@ export type Face =
 
 export const CODI_CONFIG = {
   // Radial menu geometry
-  menuRadius: 104, // px from trigger center to action centers
+  menuRadius: 128, // px from trigger center to action centers
+  scrollTopThreshold: 400, // px scrolled before the contextual scroll-to-top satellite appears
 
   // Ambient lofi audio
   audioVolume: 0.22, // discreet background volume
