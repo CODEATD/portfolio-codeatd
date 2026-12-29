@@ -61,7 +61,6 @@ export const ui = {
     "toolsPage.empty": "Aún no hay herramientas publicadas.",
     "toolsPage.emptySearch": "No hay herramientas que coincidan con tu búsqueda.",
     "toolsPage.clearSearch": "Limpiar búsqueda",
-    "toolsPage.loadMore": "Mostrar más herramientas",
     "toolsPage.pricing.free": "Gratis",
     "toolsPage.pricing.open_source": "Open Source",
     "toolsPage.pricing.freemium": "Freemium",
