@@ -2,7 +2,7 @@
 import PageHero from "@/components/ui/PageHero.astro";
 import ProjectFilters from "@/components/projects/ProjectFilters.astro";
 import ProjectCard from "@/components/projects/ProjectCard.astro";
-import ProjectsPagination from "@/components/projects/ProjectsPagination.astro";
+import Pagination from "@/components/ui/Pagination.astro";
 import type { Category, Project } from "@/types";
 import { getLangFromUrl, useTranslations } from "@/i18n/utils";
 
@@ -127,7 +127,7 @@ const crumbs = [
         ))}
       </ul>
 
-      <ProjectsPagination currentPage={currentPage} lastPage={lastPage} baseUrl={baseUrl} />
+      <Pagination currentPage={currentPage} lastPage={lastPage} baseUrl={baseUrl} />
     </div>
   </div>
 </section>
