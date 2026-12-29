@@ -1,0 +1,97 @@
+---
+import { getLangFromUrl, useTranslations } from "@/i18n/utils";
+
+const t = useTranslations(getLangFromUrl(Astro.url));
+
+interface Props {
+  currentPage: number;
+  lastPage: number;
+  baseUrl: string; // e.g. "/projects", "/tools", "/tools/category/devtools-setup"
+  class?: string;
+}
+
+const { currentPage, lastPage, baseUrl, class: className } = Astro.props;
+
+// Page 1 is the clean URL; page N is ?page=N
+const href = (n: number) => (n === 1 ? baseUrl : `${baseUrl}?page=${n}`);
+const prev = currentPage > 1 ? href(currentPage - 1) : undefined;
+const next = currentPage < lastPage ? href(currentPage + 1) : undefined;
+
+// Compact page list with ellipsis when lastPage > 5 so 360px mobile never overflows
+function getPageItems(current: number, last: number): (number | "…")[] {
+  if (last <= 5) return Array.from({ length: last }, (_, i) => i + 1);
+  const pages = new Set([1, last, current - 1, current, current + 1]);
+  const sorted = [...pages].filter((n) => n >= 1 && n <= last).sort((a, b) => a - b);
+  const items: (number | "…")[] = [];
+  for (let i = 0; i < sorted.length; i++) {
+    if (i > 0 && sorted[i] - sorted[i - 1] > 1) items.push("…");
+    items.push(sorted[i]);
+  }
+  return items;
+}
+
+const items = getPageItems(currentPage, lastPage);
+
+const arrow =
+  "grid size-10 shrink-0 place-items-center rounded-full border border-bor-light text-lg transition-colors dark:border-neutral-400";
+---
+
+{lastPage > 1 && (
+  <nav
+    aria-label={t("blog.pagination")}
+    class:list={["mt-16 flex items-center justify-center gap-1.5 sm:gap-2", className]}
+  >
+    {prev ? (
+      <a
+        href={prev}
+        class:list={[arrow, "hover:border-neutral-500 dark:hover:border-white"]}
+      >
+        <i class="ri-arrow-left-line" aria-hidden="true" />
+        <span class="sr-only">{t("blog.prev")}</span>
+      </a>
+    ) : (
+      <span class:list={[arrow, "opacity-40"]} aria-hidden="true">
+        <i class="ri-arrow-left-line" />
+      </span>
+    )}
+
+    {items.map((item) =>
+      item === "…" ? (
+        <span
+          class="grid size-8 place-items-center text-sm font-medium text-neutral-300 select-none dark:text-neutral-200"
+          aria-hidden="true"
+        >
+          …
+        </span>
+      ) : (
+        <a
+          href={href(item)}
+          aria-current={item === currentPage ? "page" : undefined}
+          class:list={[
+            "grid size-10 shrink-0 place-items-center rounded-full text-sm font-medium transition-colors",
+            item === currentPage
+              ? "bg-neutral-500 text-white dark:bg-primary-500 dark:text-neutral-500"
+              : "text-neutral-400 hover:bg-neutral-50/40 dark:text-neutral-50 dark:hover:bg-black-400",
+          ]}
+        >
+          <span class="sr-only">{t("blog.page")} </span>
+          {item}
+        </a>
+      ),
+    )}
+
+    {next ? (
+      <a
+        href={next}
+        class:list={[arrow, "hover:border-neutral-500 dark:hover:border-white"]}
+      >
+        <i class="ri-arrow-right-line" aria-hidden="true" />
+        <span class="sr-only">{t("blog.next")}</span>
+      </a>
+    ) : (
+      <span class:list={[arrow, "opacity-40"]} aria-hidden="true">
+        <i class="ri-arrow-right-line" />
+      </span>
+    )}
+  </nav>
+)}
