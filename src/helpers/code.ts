@@ -10,7 +10,7 @@ const LANGUAGES: Record<string, { name: string; badge: string }> = {
     js: { name: "JavaScript", badge: "JS" },
     ts: { name: "TypeScript", badge: "TS" },
     astro: { name: "Astro", badge: "AS" },
-    html: { name: "HTML", badge: "<>" },
+    html: { name: "HTML", badge: "&lt;&gt;" },
     css: { name: "CSS", badge: "CSS" },
     php: { name: "PHP", badge: "PHP" },
     json: { name: "JSON", badge: "{}" },
@@ -39,7 +39,7 @@ export async function highlightCode(html: string) {
         const figure = `
 <figure class="code-block">
   <figcaption class="code-block__header">
-    <span class="code-block__badge" aria-hidden="true">${language?.badge ?? "</>"}</span>
+    <span class="code-block__badge" aria-hidden="true">${language?.badge ?? "&lt;/&gt;"}</span>
     <span>${language?.name ?? "Code"}</span>
     <button type="button" class="code-block__copy" data-copy-code data-done-label="${t("blog.codeCopied")}" aria-label="${t("blog.copyCode")}">
       <i class="ri-file-copy-line" aria-hidden="true"></i>
