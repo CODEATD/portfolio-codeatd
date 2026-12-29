@@ -11,11 +11,21 @@ export async function getPageBySlug(slug: string) {
     return json[0];
 }
 
-//* WordPress: GET /{type} returns all entries of a post type (CPT)
+//* WordPress: GET /{type} returns all entries of a post type (handles >100 items automatically)
 export async function getPostType(type: string, query = "") {
     // per_page=100 → not only the first 10; query → extra params, e.g. "&orderby=menu_order&order=asc"
-    const res = await fetch(`${import.meta.env.API_URL}/${type}?per_page=100${query}`);
-    return res.json(); // an array (no json[0])
+    const firstRes = await fetch(`${import.meta.env.API_URL}/${type}?per_page=100${query}`);
+    const firstPage = await firstRes.json();
+    const totalPages = Number(firstRes.headers.get("X-WP-TotalPages") ?? 1);
+
+    if (!Array.isArray(firstPage) || totalPages <= 1) return firstPage;
+
+    const rest = await Promise.all(
+        Array.from({ length: totalPages - 1 }, (_, i) =>
+            fetch(`${import.meta.env.API_URL}/${type}?per_page=100&page=${i + 2}${query}`).then((r) => r.json()),
+        ),
+    );
+    return firstPage.concat(...rest); // an array (no json[0])
 }
 
 //* WordPress: GET /codeatd/v1/options returns all ACF Site Settings fields
