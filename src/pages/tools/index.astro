@@ -10,14 +10,34 @@ const t = useTranslations(getLangFromUrl(Astro.url));
 //* SSR: a tool published in WordPress shows up without a new build
 export const prerender = false;
 
+const PAGE_SIZE = 16;
+
 const [toolsJson, categoriesJson] = await Promise.all([
   getPostType("tool"),
   getPostType("tool_category", "&hide_empty=true"),
 ]);
 const tools = ToolsSchema.parse(toolsJson);
 const categories = CategoriesSchema.parse(categoriesJson);
+
+// ?page=N → no param = 1 · not a whole number or past the last page → 404
+const directoryTools = tools.filter((tool) => !tool.isOwn);
+const currentPage = Number(Astro.url.searchParams.get("page") ?? 1);
+const lastPage = Math.max(1, Math.ceil(directoryTools.length / PAGE_SIZE));
+if (!Number.isInteger(currentPage) || currentPage < 1 || currentPage > lastPage) {
+  return Astro.redirect("/404");
+}
+
+const title =
+  currentPage === 1
+    ? t("toolsPage.title")
+    : `${t("toolsPage.title")} · ${t("blog.page")} ${currentPage}`;
 ---
 
-<Layout title={t("toolsPage.title")} description={t("toolsPage.text")}>
-  <ToolsGallery tools={tools} categories={categories} />
+<Layout title={title} description={t("toolsPage.text")}>
+  <ToolsGallery
+    tools={tools}
+    categories={categories}
+    currentPage={currentPage}
+    pageSize={PAGE_SIZE}
+  />
 </Layout>
